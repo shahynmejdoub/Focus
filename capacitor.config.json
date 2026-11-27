@@ -1,0 +1,14 @@
+{
+  "appId": "io.github.shahynmejdoub.focus",
+  "appName": "Focus",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#0a0a0a"
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_focus",
+      "iconColor": "#ffffff"
+    }
+  }
+}

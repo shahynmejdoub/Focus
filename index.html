@@ -186,6 +186,18 @@ input, textarea { font-family: inherit; user-select: text; -webkit-user-select: 
 .icon-btn:active { background: var(--border); color: var(--text); }
 .icon-btn.armed { color: var(--danger); font-size: 9px; letter-spacing: 1px; font-weight: 800; }
 .icon-btn + .icon-btn { margin-left: -10px; }
+.bell-btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.bell-btn.on { color: var(--text); }
+.rem-edit { list-style: none; margin: -2px 0 10px; padding: 14px; border: 1px dashed var(--border); border-radius: 14px; display: flex; flex-direction: column; gap: 10px; }
+.rem-edit .label { letter-spacing: 2px; }
+.rem-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.rem-chip { display: inline-flex; align-items: center; gap: 6px; padding: 7px 8px 7px 12px; border-radius: 50px; background: var(--surface); border: 1px solid var(--border); font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.rem-chip button { width: 20px; height: 20px; border-radius: 50%; color: var(--muted); font-weight: 800; }
+.rem-chip button:active { background: var(--border); }
+.rem-add { display: flex; gap: 8px; }
+.rem-add input { flex: 1; min-width: 0; height: 42px; padding: 0 12px; border: 1px solid var(--border); border-radius: 12px; background: transparent; color: var(--text); font: inherit; font-size: 15px; font-weight: 700; outline: none; }
+.rem-add button { height: 42px; padding: 0 16px; border-radius: 12px; background: var(--text); color: var(--bg); font-size: 11px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; }
+.rem-hint { font-size: 11px; font-weight: 600; color: var(--muted); line-height: 1.4; }
 .star-btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; transition: transform .3s var(--ease); }
 .star-btn.on { color: var(--text); }
 .star-btn.on svg { fill: currentColor; transform: scale(1.1); }
@@ -1033,6 +1045,7 @@ const DAYS = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];           // index 0 = lundi
 const NOTES_PAGE = 2;
 const CHECK = '<svg viewBox="0 0 16 16"><path d="M3 8.5l3.2 3.2L13 5"/></svg>';
 const LOOP = '<svg class="loop" viewBox="0 0 16 16"><path d="M13.5 8a5.5 5.5 0 1 1-1.7-4"/><path d="M13.8 1.8v3h-3"/></svg>';
+const BELL = '<svg viewBox="0 0 16 16"><path d="M4 11.5V7.2a4 4 0 0 1 8 0v4.3l1 1.2H3z"/><path d="M6.6 14a1.5 1.5 0 0 0 2.8 0"/></svg>';
 const STAR = '<svg viewBox="0 0 16 16"><path d="m8 1.8 1.9 3.9 4.3.6-3.1 3 .7 4.3L8 11.6l-3.8 2 .7-4.3-3.1-3 4.3-.6z"/></svg>';
 const wide = () => matchMedia('(min-width: 900px)').matches;
 
@@ -1467,6 +1480,7 @@ function habitRow(h) {
     sub.append(txt('span', '', h.days.length === 7 ? 'Quotidien' : h.days.slice().sort().map(i => DAYS[i]).join(' ')));
     if (s > 0) sub.append(txt('b', '', '· série ' + s + ' j'));
     else if (!isPlanned) sub.append(txt('span', '', '· repos'));
+    if (h.times && h.times.length) sub.append(txt('span', '', '· ' + h.times.join(' ')));
     body.append(sub); li.append(body);
     const week = el('div', 'week');
     for (let i = 6; i >= 0; i--) {
@@ -1474,11 +1488,39 @@ function habitRow(h) {
         week.append(el('i', 'dot' + (h.log[k] ? ' ok' : planned(h, d) ? '' : ' off') + (i === 0 ? ' now' : '')));
     }
     li.append(week);
+    const bell = el('button', 'icon-btn bell-btn' + (h.times && h.times.length ? ' on' : ''), BELL);
+    bell.setAttribute('aria-label', 'Rappels de l\'habitude');
+    bell.title = 'Rappels à heure fixe';
+    bell.onclick = e => { e.stopPropagation(); remEdit = remEdit === h.id ? null : h.id; render(); };
     const rm = txt('button', 'icon-btn', '×');
     rm.setAttribute('aria-label', "Supprimer l'habitude");
     rm.onclick = e => { e.stopPropagation(); armDelete(rm, () => { S.habits = S.habits.filter(x => x !== h); save(); render(); }); };
-    li.append(rm);
+    li.append(bell, rm);
     if (isPlanned) li.onclick = () => toggleHabit(h);
+    return li;
+}
+/* Rappels à heure fixe : une ou plusieurs heures par habitude (ex. 14:00 et 16:00), les jours où elle est prévue,
+   tant qu'elle n'est pas cochée. */
+let remEdit = null;
+function remRow(h) {
+    const li = el('li', 'rem-edit'), chips = el('div', 'rem-chips');
+    li.append(txt('span', 'label', 'Rappels'));
+    (h.times || []).forEach(t => {
+        const c = el('span', 'rem-chip'); c.append(txt('span', '', t));
+        const x = txt('button', '', '×'); x.type = 'button'; x.setAttribute('aria-label', 'Retirer le rappel de ' + t);
+        x.onclick = () => { h.times = h.times.filter(y => y !== t); save(); render(); };
+        c.append(x); chips.append(c);
+    });
+    if (!(h.times || []).length) chips.append(txt('span', 'rem-hint', 'Aucun rappel pour cette habitude.'));
+    const add = el('div', 'rem-add'), inp = el('input'), go = txt('button', '', 'Ajouter');
+    inp.type = 'time'; inp.value = '14:00'; inp.setAttribute('aria-label', 'Heure du rappel'); go.type = 'button';
+    go.onclick = () => {
+        if (!inp.value) return;
+        h.times = [...new Set([...(h.times || []), inp.value])].sort();
+        askNotify(); save(); render();
+    };
+    add.append(inp, go);
+    li.append(chips, add, txt('span', 'rem-hint', NATIVE ? 'Le téléphone te prévient à ces heures, même appli fermée.' : 'Rappel envoyé si Focus est ouvert (dans l\'appli Android : même fermée).'));
     return li;
 }
 
@@ -1513,7 +1555,7 @@ function render() {
 
     const habitsToday = S.habits.filter(h => planned(h, now));
     const hl = $('#habitList');
-    hl.replaceChildren(...S.habits.map(habitRow));
+    hl.replaceChildren(...S.habits.flatMap(h => remEdit === h.id ? [habitRow(h), remRow(h)] : [habitRow(h)]));
     if (!S.habits.length) hl.append(txt('div', 'empty', 'Aucune habitude'));
     $('#stToday').textContent = habitsToday.filter(h => h.log[t]).length + '/' + habitsToday.length;
     $('#stBest').textContent = S.habits.reduce((m, h) => Math.max(m, best(h)), 0);
@@ -1526,6 +1568,7 @@ function render() {
     renderProgress();
     renderGoals();
     renderFocus();
+    scheduleReminders();
 }
 
 /* ---------- Ajouts ---------- */
@@ -2186,17 +2229,123 @@ function beep() {
         });
     } catch {}
 }
-/* Notification système de fin de session (si le navigateur l'autorise). */
+/* ---------- Notifications ----------
+   Dans l'appli Android (Capacitor), elles sont programmées dans le téléphone : elles arrivent même écran éteint.
+   Dans le navigateur, elles passent par le service worker, tant que Focus tourne. */
+const CAP = window.Capacitor;
+const NATIVE = !!(CAP && CAP.isNativePlatform && CAP.isNativePlatform());
+const LN = NATIVE && CAP.Plugins ? CAP.Plugins.LocalNotifications : null;
+const ID_POMO = 1, ID_END = 2, ID_HABIT = 1000;
+const hhmm = d => d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
 function askNotify() {
+    if (LN) { LN.requestPermissions().catch(() => {}); return; }
     try { if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission().catch(() => {}); } catch {}
 }
-function notify(title, body) {
+const swReg = () => (navigator.serviceWorker && navigator.serviceWorker.getRegistration) ? navigator.serviceWorker.getRegistration().catch(() => null) : Promise.resolve(null);
+function webNotify(title, opts) {
     try {
         if (!('Notification' in window) || Notification.permission !== 'granted') return;
-        const opts = { body, tag: 'focus-timer', renotify: true, icon: 'icons/icon-192.png', badge: 'icons/icon-96.png' };
-        const viaSW = navigator.serviceWorker && navigator.serviceWorker.getRegistration ? navigator.serviceWorker.getRegistration() : Promise.resolve(null);
-        viaSW.then(r => r ? r.showNotification(title, opts) : new Notification(title, opts)).catch(() => { try { new Notification(title, opts); } catch {} });
+        opts = Object.assign({ icon: 'icons/icon-192.png', badge: 'icons/icon-96.png' }, opts);
+        swReg().then(r => r ? r.showNotification(title, opts) : new Notification(title, opts)).catch(() => {});
     } catch {}
+}
+function notify(title, body) {
+    if (NATIVE) return;                                     // l'appli Android a déjà programmé cette notification
+    webNotify(title, { body, tag: 'focus-timer', renotify: true });
+}
+async function setupNative() {
+    if (!LN) return;
+    try {
+        await LN.requestPermissions();
+        await LN.createChannel({ id: 'pomodoro', name: 'Pomodoro en cours', description: 'Le minuteur, avec Pause et Reprendre', importance: 2, visibility: 1, vibration: false });
+        await LN.createChannel({ id: 'alertes', name: 'Fins de session et rappels', description: 'Fin de pomodoro et rappels d\'habitudes', importance: 4, visibility: 1, vibration: true });
+        await LN.registerActionTypes({ types: [
+            { id: 'POMO_RUN', actions: [{ id: 'pause', title: 'Pause', foreground: false }] },
+            { id: 'POMO_PAUSED', actions: [{ id: 'resume', title: 'Reprendre', foreground: true }] },
+            { id: 'HABIT', actions: [{ id: 'done', title: 'Fait ✓', foreground: false }] }
+        ] });
+        LN.addListener('localNotificationActionPerformed', ev => notifAction(ev.actionId, (ev.notification && ev.notification.extra) || {}));
+        try {                                               // Android 12+ : heure exacte même en veille
+            const ex = await LN.checkExactNotificationSetting();
+            if (ex && ex.exact_alarm && ex.exact_alarm !== 'granted' && !S.exactAsked) { S.exactAsked = true; save(); toast('Autorise les alarmes exactes pour des rappels à l\'heure pile'); await LN.changeExactNotificationSetting(); }
+        } catch {}
+    } catch {}
+    syncPomoNotif(); scheduleReminders();
+}
+/* Action venue d'une notification (bouton Pause, Reprendre, Fait). */
+function notifAction(action, data) {
+    if (action === 'pause' && running()) pause();
+    else if (action === 'resume' && !running()) start();
+    else if (action === 'done' && data && data.habitId) {
+        const h = S.habits.find(x => x.id === data.habitId), k = data.day || today();
+        if (h && !h.log[k]) { h.log[k] = 1; save(); render(); }
+    }
+}
+/* Le pomodoro dans la barre de notifications, avec Pause / Reprendre. */
+let endAtNotif = 0;
+function syncPomoNotif() {
+    const task = linkedTask(), label = NAMES[P.mode] + (task ? ' · ' + task.text : '');
+    const endBody = P.mode === 'focus' ? 'Session terminée : place à une pause.' : 'Pause terminée : on reprend ?';
+    if (LN) {
+        // On n'annule la notification de fin que si elle est encore à venir : à la fin réelle, elle doit rester affichée.
+        const cancel = [{ id: ID_POMO }];
+        if (endAtNotif && endAtNotif > Date.now() + 1000) cancel.push({ id: ID_END });
+        endAtNotif = running() ? P.endAt : 0;
+        LN.cancel({ notifications: cancel }).catch(() => {}).then(() => {
+            const list = [];
+            if (running()) {
+                list.push({ id: ID_POMO, channelId: 'pomodoro', title: label, body: 'En cours · fin à ' + hhmm(new Date(P.endAt)), ongoing: true, autoCancel: false, actionTypeId: 'POMO_RUN', schedule: { at: new Date(Date.now() + 300) } });
+                list.push({ id: ID_END, channelId: 'alertes', title: P.mode === 'focus' ? 'Session terminée' : 'Pause terminée', body: (task ? task.text + ' · ' : '') + endBody, schedule: { at: new Date(P.endAt), allowWhileIdle: true } });
+            } else if (P.left) {
+                const s = Math.ceil(P.left / 1000);
+                list.push({ id: ID_POMO, channelId: 'pomodoro', title: label + ' · en pause', body: String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0') + ' restantes', ongoing: true, autoCancel: false, actionTypeId: 'POMO_PAUSED', schedule: { at: new Date(Date.now() + 300) } });
+            }
+            if (list.length) LN.schedule({ notifications: list }).catch(() => {});
+        });
+        return;
+    }
+    swReg().then(r => {
+        if (!r || !('Notification' in window) || Notification.permission !== 'granted') return;
+        if (running()) r.showNotification(label, { tag: 'focus-pomo', body: 'En cours · fin à ' + hhmm(new Date(P.endAt)), silent: true, renotify: false, requireInteraction: true, icon: 'icons/icon-192.png', badge: 'icons/icon-96.png', actions: [{ action: 'pause', title: 'Pause' }], data: { kind: 'pomo' } }).catch(() => {});
+        else if (P.left) {
+            const s = Math.ceil(P.left / 1000);
+            r.showNotification(label + ' · en pause', { tag: 'focus-pomo', body: String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0') + ' restantes', silent: true, renotify: false, requireInteraction: true, icon: 'icons/icon-192.png', badge: 'icons/icon-96.png', actions: [{ action: 'resume', title: 'Reprendre' }], data: { kind: 'pomo' } }).catch(() => {});
+        } else r.getNotifications({ tag: 'focus-pomo' }).then(ns => ns.forEach(n => n.close())).catch(() => {});
+    });
+}
+/* Rappels d'habitudes : programmés sur 7 jours dans l'appli Android, minutés pour aujourd'hui dans le navigateur. */
+let remT = null, webRem = [];
+function scheduleReminders() {
+    clearTimeout(remT);
+    remT = setTimeout(() => {
+        const now = Date.now(), items = [];
+        for (let i = 0; i < 7; i++) {
+            const d = shift(i), k = keyOf(d);
+            S.habits.forEach((h, hi) => {
+                if (!h.times || !h.times.length || !planned(h, d) || h.log[k]) return;
+                h.times.forEach((t, ti) => {
+                    const [H, M] = t.split(':').map(Number), at = new Date(d.getFullYear(), d.getMonth(), d.getDate(), H, M, 0);
+                    if (at.getTime() > now + 5000) items.push({ h, k, at, id: ID_HABIT + i * 1000 + (hi % 100) * 10 + (ti % 10) });
+                });
+            });
+        }
+        if (LN) {
+            LN.getPending().then(p => {
+                const old = (p.notifications || []).filter(n => n.id >= ID_HABIT).map(n => ({ id: n.id }));
+                return old.length ? LN.cancel({ notifications: old }) : null;
+            }).catch(() => {}).then(() => {
+                if (!items.length) return;
+                LN.schedule({ notifications: items.slice(0, 60).map(x => ({ id: x.id, channelId: 'alertes', title: 'Habitude à faire', body: x.h.text, actionTypeId: 'HABIT', extra: { habitId: x.h.id, day: x.k }, schedule: { at: x.at, allowWhileIdle: true } })) }).catch(() => {});
+            });
+            return;
+        }
+        webRem.forEach(clearTimeout); webRem = [];
+        items.filter(x => x.k === today()).forEach(x => webRem.push(setTimeout(() => {
+            if (x.h.log[today()]) return;
+            beep();
+            webNotify('Habitude à faire', { body: x.h.text, tag: 'focus-habit-' + x.h.id, renotify: true, actions: [{ action: 'done', title: 'Fait ✓' }], data: { kind: 'habit', habitId: x.h.id, day: x.k } });
+        }, x.at.getTime() - Date.now())));
+    }, 600);
 }
 /* Temps de concentration : le temps où le minuteur tourne en mode Focus, compté jour par jour.
    Le compte est arrêté à la fin prévue du minuteur, même si l'appli a été fermée entre-temps. */
@@ -2228,10 +2377,10 @@ function start() {
     P.endAt = Date.now() + leftMs(); P.left = 0;
     P.segStart = P.mode === 'focus' ? Date.now() : 0;
     askNotify();
-    save(); loop(); drawPomo();
+    save(); loop(); drawPomo(); syncPomoNotif();
 }
-function pause() { commitFocus(true); P.left = leftMs(); P.endAt = 0; clearInterval(tick); save(); drawPomo(); renderFocus(); }
-function setMode(m) { commitFocus(true); clearInterval(tick); P.mode = m; P.endAt = 0; P.left = 0; save(); drawPomo(); renderFocus(); }
+function pause() { commitFocus(true); P.left = leftMs(); P.endAt = 0; clearInterval(tick); save(); drawPomo(); renderFocus(); syncPomoNotif(); }
+function setMode(m) { commitFocus(true); clearInterval(tick); P.mode = m; P.endAt = 0; P.left = 0; save(); drawPomo(); renderFocus(); syncPomoNotif(); }
 function finish() {
     beep(); buzz([200, 100, 200]);
     let next = 'focus';
@@ -2323,9 +2472,17 @@ function refresh() {
 (function registerSW() {
     let framed = true;
     try { framed = window.top !== window; } catch {}
-    if (framed || !('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol)) return;
+    if (framed || NATIVE || !('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol)) return;
     navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(pushWidget).catch(() => {});
     navigator.serviceWorker.addEventListener('controllerchange', pushWidget);
+    navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.type === 'notif-action') notifAction(e.data.action, e.data.data || {}); });
+})();
+/* Bouton de notification touché alors que Focus était fermé : l'action arrive dans l'adresse (#act-pause…). */
+(function pendingAction() {
+    const m = /^#act-(\w+)(?:-(.+))?$/.exec(location.hash);
+    if (!m) return;
+    history.replaceState(null, '', location.pathname + location.search);
+    setTimeout(() => notifAction(m[1], m[2] ? { habitId: m[2] } : {}), 300);
 })();
 applyTheme();
 rollover();
@@ -2336,6 +2493,8 @@ drawPomo();
 loop();
 requestAnimationFrame(() => setActive(0));
 startSync();
+setupNative();
+if (!NATIVE) syncPomoNotif();
 document.fonts && document.fonts.ready.then(() => setActive(page));
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
 setInterval(() => { if (S.day !== today()) refresh(); }, 30000);
