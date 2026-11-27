@@ -50,7 +50,18 @@ jobs:
           mkdir -p assets
           cp icons/icon-512.png assets/icon-only.png
           cp icons/icon-512.png assets/icon-foreground.png
-          npx --yes @capacitor/assets@3 generate --android --iconBackgroundColor '#0a0a0a' --iconBackgroundColorDark '#0a0a0a'
+          cp native/icon-background.png assets/icon-background.png
+          npx --yes @capacitor/assets@3 generate --android
+
+      # Sécurité : si l'icône adaptative pointe vers un fond absent, on garde les icônes classiques.
+      - name: Verification de l'icone
+        if: always()
+        run: |
+          R=android/app/src/main/res
+          if grep -rqs "mipmap/ic_launcher_background" $R/mipmap-anydpi-v26 && ! ls $R/mipmap-*/ic_launcher_background.* >/dev/null 2>&1; then
+            echo "Fond d'icone absent : icones classiques conservees"
+            rm -rf $R/mipmap-anydpi-v26
+          fi
 
       - name: Permissions et icone des notifications
         run: |
