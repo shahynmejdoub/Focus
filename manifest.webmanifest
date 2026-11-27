@@ -1,0 +1,38 @@
+{
+  "name": "Focus",
+  "short_name": "Focus",
+  "description": "Tâches du jour, habitudes, notes et pomodoro.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0a0a0a",
+  "theme_color": "#0a0a0a",
+  "icons": [
+    { "src": "icons/icon-96.png", "sizes": "96x96", "type": "image/png" },
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "widgets": [
+    {
+      "name": "To-do du jour",
+      "short_name": "To-do",
+      "description": "Les tâches et habitudes du jour de Focus.",
+      "tag": "focus-todo",
+      "template": "focus-todo-template",
+      "ms_ac_template": "widgets/todo-template.json",
+      "data": "widgets/todo-data.json",
+      "type": "application/json",
+      "screenshots": [
+        { "src": "icons/widget-screenshot.png", "sizes": "600x400", "label": "La to-do du jour de Focus" }
+      ],
+      "icons": [
+        { "src": "icons/icon-96.png", "sizes": "96x96" }
+      ],
+      "auth": false,
+      "update": 3600,
+      "multiple": false
+    }
+  ]
+}
