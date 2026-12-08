@@ -31,6 +31,8 @@
     --c-blue: #5aa9ff; --c-blue-glow: rgba(90, 169, 255, .45);
     --c-red: #ff5d5d; --c-red-glow: rgba(255, 93, 93, .4);
     --c-gold-base: #f2c94c;
+    --cat-ecole: #5aa9ff; --cat-sport: #3ccf7a; --cat-perso: #c08cff;
+    --p-urgent: #ff6b6b; --p-important: #f2c94c;
     --g1: #a8741a; --g2: #e8b931; --g3: #ffe58a; --g4: #fffbe6; --g-glow: rgba(255, 200, 60, .55);
     --flip: 0deg;
     --ease: cubic-bezier(.25, 1, .5, 1);
@@ -44,12 +46,14 @@
     --bg: #fafafa; --surface: #ffffff; --text: #0a0a0a; --soft: #6b6b6b; --muted: #a3a3a3; --border: #e6e6e6;
     --ring-idle: rgba(10, 10, 10, 0.12); --s1: #2a78d6; --s2: #eb6834; --flip: 180deg; color-scheme: light;
     --c-blue: #1a62c9; --c-blue-glow: rgba(26, 98, 201, .18); --c-red: #d1232a; --c-red-glow: rgba(209, 35, 42, .15);
+    --cat-ecole: #1a62c9; --cat-sport: #138a4b; --cat-perso: #7a3fd1; --p-urgent: #d1232a; --p-important: #9a6a07;
     --c-gold-base: #9a6a07; --g1: #6e4a05; --g2: #a87708; --g3: #d9a514; --g4: #f5d469; --g-glow: rgba(184, 130, 10, .3);
 } }
 :root[data-theme="light"] {
     --bg: #fafafa; --surface: #ffffff; --text: #0a0a0a; --soft: #6b6b6b; --muted: #a3a3a3; --border: #e6e6e6;
     --ring-idle: rgba(10, 10, 10, 0.12); --s1: #2a78d6; --s2: #eb6834; --flip: 180deg; color-scheme: light;
     --c-blue: #1a62c9; --c-blue-glow: rgba(26, 98, 201, .18); --c-red: #d1232a; --c-red-glow: rgba(209, 35, 42, .15);
+    --cat-ecole: #1a62c9; --cat-sport: #138a4b; --cat-perso: #7a3fd1; --p-urgent: #d1232a; --p-important: #9a6a07;
     --c-gold-base: #9a6a07; --g1: #6e4a05; --g2: #a87708; --g3: #d9a514; --g4: #f5d469; --g-glow: rgba(184, 130, 10, .3);
 }
 
@@ -581,6 +585,159 @@ mark.h-gold {
 .sheet-acts { display: flex; flex-direction: column; gap: 8px; }
 @media (min-width: 900px) { .acct-btn { top: 16px; bottom: auto; right: 110px; box-shadow: none; } }
 
+[hidden] { display: none !important; }
+
+/* ---------- Tâches : case à cocher, étiquettes, sous-tâches ---------- */
+.check-btn { flex-shrink: 0; padding: 9px; margin: -9px -3px -9px -9px; border-radius: 50%; display: grid; place-items: center; }
+.item.task .body { cursor: pointer; }
+.item.task.cat-ecole { box-shadow: inset 3px 0 0 var(--cat-ecole); }
+.item.task.cat-sport { box-shadow: inset 3px 0 0 var(--cat-sport); }
+.item.task.cat-perso { box-shadow: inset 3px 0 0 var(--cat-perso); }
+.tag { display: inline-flex; align-items: center; gap: 5px; padding: 2px 7px; border-radius: 50px; border: 1px solid var(--border); font-size: 8.5px; font-weight: 800; letter-spacing: 1.2px; color: var(--soft); }
+.tag i { width: 6px; height: 6px; border-radius: 50%; }
+.tag.c-ecole i { background: var(--cat-ecole); } .tag.c-sport i { background: var(--cat-sport); } .tag.c-perso i { background: var(--cat-perso); }
+.tag.p-urgent { color: var(--p-urgent); border-color: currentColor; }
+.tag.p-important { color: var(--p-important); border-color: currentColor; }
+.tag.p-later { color: var(--muted); }
+.subs-n { font-variant-numeric: tabular-nums; color: var(--soft); }
+
+/* ---------- Barre d'outils des tâches : vue, bilan du soir, filtre ---------- */
+.task-tools { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+.seg { display: flex; gap: 3px; background: var(--border); border-radius: 50px; padding: 3px; }
+.seg button { font-size: 10px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; padding: 8px 13px; border-radius: 50px; color: var(--soft); transition: all .2s; }
+.seg button.active { background: var(--text); color: var(--bg); }
+.eve-btn { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px 8px 10px; border-radius: 50px; border: 1px solid var(--border); background: var(--surface); font-size: 11px; font-weight: 800; color: var(--text); }
+.eve-btn svg { width: 18px; height: 18px; }
+.eve-btn.done { color: var(--soft); }
+.cat-filter { display: flex; gap: 6px; margin-top: 12px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+.cat-filter::-webkit-scrollbar { display: none; }
+.cat-filter button { flex-shrink: 0; display: inline-flex; align-items: center; gap: 7px; padding: 8px 13px; border-radius: 50px; border: 1px solid var(--border); font-size: 11px; font-weight: 700; color: var(--soft); transition: all .2s; }
+.cat-filter button i { width: 8px; height: 8px; border-radius: 50%; }
+.cat-filter button b { font-weight: 800; color: var(--muted); font-variant-numeric: tabular-nums; }
+.cat-filter button.on { background: var(--text); color: var(--bg); border-color: var(--text); }
+.cat-filter button.on b { color: var(--bg); opacity: .6; }
+
+/* ---------- Calendrier ---------- */
+.cal { margin-top: 18px; }
+.cal-head { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; }
+.cal-head h2 { flex: 1; font-size: 16px; font-weight: 900; letter-spacing: -.2px; }
+.cal-head button { height: 36px; min-width: 36px; padding: 0 10px; border-radius: 12px; border: 1px solid var(--border); font-size: 14px; font-weight: 800; color: var(--soft); }
+.cal-head button.txt { font-size: 10px; letter-spacing: 1.2px; text-transform: uppercase; }
+.cal-week { display: grid; grid-template-columns: 1fr; gap: 8px; }
+.cal-day { min-width: 0; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); padding: 10px; display: flex; flex-direction: column; gap: 6px; transition: border-color .15s, background .15s; }
+.cal-day.today { border-color: var(--text); }
+.cal-day.past { opacity: .55; }
+.cal-day.over { border-color: var(--text); background: var(--border); }
+.cal-dh { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; font-size: 10px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); }
+.cal-dh b { font-size: 15px; letter-spacing: 0; color: var(--text); }
+.cal-task { display: flex; align-items: center; gap: 7px; min-width: 0; padding: 7px 9px; border-radius: 10px; background: var(--bg); border: 1px solid var(--border); font-size: 12px; font-weight: 600; cursor: grab; text-align: left; width: 100%; }
+.cal-task.done { opacity: .4; text-decoration: line-through; }
+.cal-task.dragging { opacity: .35; }
+.cal-task i { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; background: var(--muted); }
+.cal-task i.c-ecole { background: var(--cat-ecole); } .cal-task i.c-sport { background: var(--cat-sport); } .cal-task i.c-perso { background: var(--cat-perso); }
+.cal-task span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cal-task svg { width: 11px; height: 11px; flex-shrink: 0; fill: currentColor; color: var(--text); }
+.cal-add { display: flex; gap: 6px; }
+.cal-add input { flex: 1; min-width: 0; height: 34px; padding: 0 10px; border: 1px solid var(--border); border-radius: 10px; background: transparent; color: var(--text); font: inherit; font-size: 13px; outline: none; }
+.cal-add input:focus { border-color: var(--text); }
+.cal-plus { align-self: flex-start; padding: 4px 2px; font-size: 11px; font-weight: 700; color: var(--muted); }
+.cal-past { font-size: 11px; font-weight: 600; color: var(--muted); }
+.cal-month { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.cal-wd { text-align: center; font-size: 9px; font-weight: 800; letter-spacing: 1.5px; color: var(--muted); padding-bottom: 4px; }
+.cal-cell { aspect-ratio: 1; min-width: 0; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); padding: 5px; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; font-size: 12px; font-weight: 800; color: var(--text); text-align: left; }
+.cal-cell.out { opacity: .3; }
+.cal-cell.past { color: var(--muted); }
+.cal-cell.today { border-color: var(--text); }
+.cal-cell.sel { background: var(--text); color: var(--bg); border-color: var(--text); }
+.cal-cell.over { border-color: var(--text); background: var(--border); }
+.cal-dots { display: flex; gap: 3px; flex-wrap: wrap; align-items: center; font-size: 8px; font-weight: 800; }
+.cal-dots i { width: 5px; height: 5px; border-radius: 50%; background: var(--soft); }
+.cal-dots i.c-ecole { background: var(--cat-ecole); } .cal-dots i.c-sport { background: var(--cat-sport); } .cal-dots i.c-perso { background: var(--cat-perso); }
+.cal-panel { margin-top: 16px; }
+.cal-panel h3 { font-size: 13px; font-weight: 800; margin-bottom: 10px; }
+
+/* ---------- Fiche d'une tâche ---------- */
+.ts-card { width: min(100%, 440px); }
+.sheet-card form.rem-add { flex-direction: row; }
+.sheet-card .rem-add button { width: auto; flex-shrink: 0; }
+.ts-title { width: 100%; border: none; outline: none; background: transparent; color: var(--text); font: inherit; font-size: 20px; font-weight: 900; letter-spacing: -.3px; padding: 2px 0 6px; border-bottom: 1px solid var(--border); margin-bottom: 4px; }
+.ts-sec { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
+.ts-sec .label b { color: var(--soft); }
+.ts-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.ts-chips button { display: inline-flex; align-items: center; gap: 7px; padding: 8px 13px; border-radius: 50px; border: 1px solid var(--border); font-size: 12px; font-weight: 700; color: var(--soft); }
+.ts-chips button i { width: 8px; height: 8px; border-radius: 50%; }
+.ts-chips button.on { background: var(--text); color: var(--bg); border-color: var(--text); }
+.ts-row { display: flex; gap: 8px; }
+.ts-row input, .ts-sec select { flex: 1; min-width: 0; height: 42px; padding: 0 12px; border: 1px solid var(--border); border-radius: 12px; background: transparent; color: var(--text); font: inherit; font-size: 14px; font-weight: 600; outline: none; }
+.ts-sec select option { background: var(--surface); color: var(--text); }
+.ts-subs { list-style: none; display: flex; flex-direction: column; gap: 4px; }
+.ts-subs li { display: flex; align-items: center; gap: 10px; padding: 4px 0; font-size: 14px; font-weight: 600; }
+.ts-subs li .check { width: 20px; height: 20px; }
+.ts-subs li .check svg { width: 10px; height: 10px; }
+.ts-subs li.done span:not(.check) { opacity: .4; text-decoration: line-through; }
+.ts-subs li span:not(.check) { flex: 1; min-width: 0; overflow-wrap: anywhere; cursor: pointer; }
+.ts-subs li button.x { width: 28px; height: 28px; border-radius: 8px; color: var(--muted); font-weight: 800; }
+.ts-focus { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 13px; font-weight: 700; color: var(--soft); }
+.ts-focus button { padding: 9px 14px; border-radius: 50px; background: var(--text); color: var(--bg); font-size: 10px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; flex-shrink: 0; }
+#tsDel.armed { color: var(--danger); }
+
+/* ---------- Bilan du soir ---------- */
+.moods { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.moods button { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 10px 2px 8px; border-radius: 14px; border: 1px solid var(--border); font-size: 9.5px; font-weight: 800; color: var(--soft); }
+.moods button svg { width: 28px; height: 28px; }
+.moods button.on { background: var(--text); color: var(--bg); border-color: var(--text); }
+.face { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+.face .eye { fill: currentColor; stroke: none; }
+.eve-rem { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 18px 0 14px; font-size: 13px; font-weight: 600; color: var(--soft); cursor: pointer; }
+
+/* ---------- Badges ---------- */
+.badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
+.badge { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 6px 10px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); text-align: center; }
+.medal { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 900; letter-spacing: -.3px; border: 2px solid var(--border); color: var(--muted); }
+.badge.on .medal { border-color: transparent; color: #1d1405; background: linear-gradient(135deg, var(--g1), var(--g2) 35%, var(--g4) 55%, var(--g2) 75%, var(--g1)); box-shadow: 0 0 16px var(--g-glow); }
+.badge strong { font-size: 10.5px; font-weight: 800; line-height: 1.25; }
+.badge span { font-size: 9px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+.badge:not(.on) strong { color: var(--soft); }
+.cele { position: absolute; inset: 0; z-index: 50; display: none; align-items: center; justify-content: center; flex-direction: column; gap: 14px; background: rgba(0, 0, 0, .6); overflow: hidden; cursor: pointer; }
+.cele.on { display: flex; animation: fade .25s ease; }
+.cele .medal { width: 116px; height: 116px; font-size: 30px; border: none; color: #1d1405; background: linear-gradient(135deg, var(--g1), var(--g2) 35%, var(--g4) 55%, var(--g2) 75%, var(--g1)); box-shadow: 0 0 50px var(--g-glow); animation: medalIn .7s var(--ease) both; }
+.cele h3 { font-size: 11px; font-weight: 800; letter-spacing: 3px; text-transform: uppercase; color: #f2c94c; animation: fade .6s .25s both; }
+.cele p { font-size: 22px; font-weight: 900; color: #fff; text-align: center; padding: 0 20px; animation: fade .6s .35s both; }
+.cele i { position: absolute; left: 50%; top: 45%; width: 8px; height: 12px; border-radius: 2px; background: var(--c); animation: burst 1.4s cubic-bezier(.2, .7, .3, 1) both; }
+@keyframes medalIn { from { transform: scale(.2) rotate(-30deg); opacity: 0; } 60% { transform: scale(1.12) rotate(6deg); opacity: 1; } to { transform: none; } }
+@keyframes burst { from { transform: translate(-50%, -50%) rotate(0); opacity: 1; } to { transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) rotate(var(--r)); opacity: 0; } }
+
+/* ---------- Pomodoro : réglages rapides, ambiance, temps par tâche ---------- */
+.presets { display: flex; gap: 6px; margin-bottom: 12px; align-self: stretch; }
+.presets button { flex: 1; padding: 10px 0; border-radius: 12px; border: 1px solid var(--border); font-size: 12px; font-weight: 800; color: var(--soft); font-variant-numeric: tabular-nums; }
+.presets button.on { background: var(--text); color: var(--bg); border-color: var(--text); }
+.amb { display: flex; gap: 4px; background: var(--border); border-radius: 50px; padding: 3px; align-self: stretch; }
+.amb button { flex: 1; padding: 10px 4px; border-radius: 50px; font-size: 11px; font-weight: 700; color: var(--soft); transition: all .2s; }
+.amb button.on { background: var(--text); color: var(--bg); }
+.amb-vol { display: flex; align-items: center; gap: 12px; margin-top: 10px; align-self: stretch; }
+.amb-vol .label { letter-spacing: 2px; flex-shrink: 0; }
+.amb-vol input { flex: 1; min-width: 0; accent-color: var(--text); }
+.fs-tasks { margin-top: 16px; display: flex; flex-direction: column; gap: 6px; }
+.fs-task { display: flex; align-items: center; gap: 10px; font-size: 12px; font-weight: 600; }
+.fs-task span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fs-task b { font-weight: 800; font-variant-numeric: tabular-nums; }
+.fs-task i { height: 4px; border-radius: 2px; background: var(--text); opacity: .7; flex-shrink: 0; }
+
+/* ---------- Objectifs reliés ---------- */
+.goal-auto { display: flex; align-items: center; gap: 14px; padding-right: 12px; }
+.goal-auto .track { flex: 1; margin: 0; height: 4px; }
+.goal-auto output { width: 44px; text-align: right; font-size: 13px; font-weight: 900; font-variant-numeric: tabular-nums; }
+.goal-links { margin: -4px 0 12px; font-size: 11px; font-weight: 600; color: var(--soft); line-height: 1.5; }
+.goal-reach { margin-top: 10px; padding: 7px 12px; border-radius: 50px; border: 1px solid var(--border); font-size: 10px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: var(--soft); }
+
+@media (min-width: 900px) {
+    .cal-week { grid-template-columns: repeat(7, minmax(0, 1fr)); align-items: start; }
+    .cal-day { min-height: 46vh; }
+    .cal-cell { aspect-ratio: auto; height: 74px; }
+    .cal-month-wrap { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+    .cal-panel { margin-top: 0; }
+}
+
 /* ---------- Ne pas déranger : pendant une session de focus, il ne reste que le chrono ---------- */
 .zen-note { display: none; }
 .app.zen .header, .app.zen .theme, .app.zen .acct-btn, .app.zen .mini, .app.zen .toast,
@@ -729,7 +886,15 @@ mark.h-gold {
         <!-- TÂCHES -->
         <section class="page">
             <h1 class="date-line" id="dateLine"></h1>
-            <div class="cols">
+            <div class="task-tools">
+                <div class="seg" id="viewSeg" role="tablist" aria-label="Vue">
+                    <button type="button" data-v="jour">Jour</button><button type="button" data-v="semaine">Semaine</button><button type="button" data-v="mois">Mois</button>
+                </div>
+                <button class="eve-btn" id="eveBtn" type="button"></button>
+            </div>
+            <div class="cat-filter" id="catFilter" role="group" aria-label="Filtrer par catégorie"></div>
+            <div class="cal" id="calView" hidden></div>
+            <div class="cols" id="dayView">
                 <div>
                     <div class="head-row">
                         <span class="label">Aujourd'hui</span>
@@ -799,6 +964,8 @@ mark.h-gold {
                 <div>
                     <div class="head-row"><span class="label">Mes habitudes</span></div>
                     <ul class="list" id="habitList"></ul>
+                    <div class="head-row"><span class="label">Badges</span><span class="pct" id="badgeCount"></span></div>
+                    <div class="badges" id="badgeGrid"></div>
                 </div>
             </div>
         </section>
@@ -846,6 +1013,9 @@ mark.h-gold {
                     <p class="zen-note">Ne pas déranger · le reste de l'appli revient à la pause</p>
                 </div>
                 <div class="pomo-side">
+                    <div class="presets" id="presets" role="group" aria-label="Réglages rapides">
+                        <button type="button" data-p="25,5,15">25 / 5</button><button type="button" data-p="50,10,20">50 / 10</button><button type="button" data-p="90,20,30">90 / 20</button>
+                    </div>
                     <div class="config">
                         <label><input id="durFocus" type="number" inputmode="numeric" min="1" max="180" data-d="focus">Focus</label>
                         <label><input id="durShort" type="number" inputmode="numeric" min="1" max="180" data-d="short">Pause</label>
@@ -871,6 +1041,11 @@ mark.h-gold {
                         <span class="music-body"><strong>Mini liste</strong><span>Flottante, à déplacer</span></span>
                         <span class="switch" id="miniSw"></span>
                     </button>
+                    <div class="label music-head">Ambiance</div>
+                    <div class="amb" id="amb" role="group" aria-label="Sons d'ambiance">
+                        <button type="button" data-s="pluie">Pluie</button><button type="button" data-s="cafe">Café</button><button type="button" data-s="blanc">Bruit blanc</button>
+                    </div>
+                    <label class="amb-vol"><span class="label">Volume</span><input type="range" id="ambVol" min="0" max="100" value="60" aria-label="Volume de l'ambiance"></label>
                     <section class="fstats" aria-labelledby="fsTitle">
                         <div class="label" id="fsTitle">Concentration</div>
                         <div class="fs-head">
@@ -879,6 +1054,7 @@ mark.h-gold {
                         </div>
                         <div class="fs-chart" id="fsChart" role="img"></div>
                         <div class="fs-foot"><span id="fsAvg"></span><span id="fsPrev"></span></div>
+                        <div class="fs-tasks" id="fsTasks"></div>
                     </section>
                 </div>
             </div>
@@ -996,6 +1172,40 @@ mark.h-gold {
         </div>
     </div>
 
+    <div class="sheet" id="taskSheet" role="dialog" aria-modal="true" aria-label="Détail de la tâche">
+        <div class="sheet-card ts-card">
+            <input class="ts-title" id="tsTitle" maxlength="140" aria-label="Nom de la tâche" autocomplete="off">
+            <div class="ts-sec"><span class="label">Priorité</span><div class="ts-chips" id="tsPrio"></div></div>
+            <div class="ts-sec"><span class="label">Catégorie</span><div class="ts-chips" id="tsCat"></div></div>
+            <div class="ts-sec"><span class="label">Quand</span><div class="ts-chips" id="tsWhen"></div>
+                <div class="ts-row"><input type="date" id="tsDate" aria-label="Date"><input type="time" id="tsTime" aria-label="Heure du rappel (facultatif)" title="Heure du rappel (facultatif)"></div>
+            </div>
+            <div class="ts-sec"><span class="label">Objectif</span><select id="tsGoal" aria-label="Objectif lié"></select></div>
+            <div class="ts-sec"><span class="label">Sous-tâches <b id="tsSubN"></b></span><ul class="ts-subs" id="tsSubs"></ul>
+                <form class="rem-add" id="tsSubForm"><input id="tsSubIn" placeholder="Ajouter une étape" maxlength="100" autocomplete="off" aria-label="Nouvelle sous-tâche"><button type="submit">Ajouter</button></form>
+            </div>
+            <div class="ts-sec"><span class="label">Concentration</span><div class="ts-focus" id="tsFocus"></div></div>
+            <div class="sheet-row"><button type="button" id="tsDel">Supprimer</button><button type="button" id="tsClose">Fermer</button></div>
+        </div>
+    </div>
+
+    <div class="sheet" id="eveSheet" role="dialog" aria-modal="true" aria-labelledby="eveTitle">
+        <div class="sheet-card">
+            <h2 id="eveTitle">Bilan du soir</h2>
+            <p id="eveDate"></p>
+            <div class="ts-sec" style="margin-top:0"><span class="label">Ton humeur</span><div class="moods" id="eveMoods"></div></div>
+            <div class="ts-sec"><span class="label">Une réussite du jour</span><input class="add-input" id="eveWin" maxlength="160" placeholder="Ex. J'ai fini mon exposé" autocomplete="off" style="flex:none"></div>
+            <div class="ts-sec"><span class="label">Préparer demain</span><ul class="ts-subs" id="eveTmr"></ul>
+                <form class="rem-add" id="eveTmrForm"><input id="eveTmrIn" placeholder="Une tâche pour demain" maxlength="140" autocomplete="off" aria-label="Tâche pour demain"><button type="submit">Ajouter</button></form>
+            </div>
+            <div class="eve-rem" id="eveRemRow"><span>Me le rappeler chaque soir à 21:00</span><button type="button" class="switch" id="eveRemSw" aria-label="Rappel du bilan du soir"></button></div>
+            <button class="btn" id="eveSave" type="button">Enregistrer</button>
+            <div class="sheet-row"><span></span><button type="button" id="eveClose">Fermer</button></div>
+        </div>
+    </div>
+
+    <div class="cele" id="cele" role="status" aria-live="polite"></div>
+
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
     <button class="acct-btn" id="acctBtn" type="button" aria-label="Mon compte Focus" title="Mon compte Focus" hidden>
@@ -1016,6 +1226,10 @@ mark.h-gold {
                 <div class="sheet-row">
                     <button type="button" id="acctForgot">Mot de passe oublié ?</button>
                     <button type="button" id="acctLater">Plus tard</button>
+                </div>
+                <div class="sheet-acts" style="margin-top:14px">
+                    <button class="btn line" id="acctImport2" type="button">Importer un fichier de données</button>
+                    <button class="btn line" id="acctExport2" type="button">Exporter mes données</button>
                 </div>
             </div>
             <div id="acctIn" hidden>
@@ -1058,7 +1272,7 @@ const dow = d => (d.getDay() + 6) % 7;                       // lundi = 0
 
 /* ---------- État ---------- */
 const defaults = {
-    theme: '', tasks: [], habits: [], notes: [], goals: [], recurring: [], carry: true, recOpen: false, history: {}, focusLog: {}, day: today(), tmrOpen: false,
+    theme: '', tasks: [], habits: [], notes: [], goals: [], recurring: [], carry: true, recOpen: false, history: {}, focusLog: {}, badges: {}, journal: {}, stats: null, eveRemind: false, catFilter: '', view: 'jour', ambVol: 60, day: today(), tmrOpen: false,
     pomo: { mode: 'focus', dur: { focus: 25, short: 5, long: 15 }, auto: false, endAt: 0, left: 0, sessions: 0, sessDay: today() },
     mini: { on: false, x: null, y: null, fold: false }
 };
@@ -1069,6 +1283,16 @@ S.pomo = Object.assign({}, defaults.pomo, S.pomo);
 S.mini = Object.assign({}, defaults.mini, S.mini);
 S.history = Object.assign({}, S.history);
 S.focusLog = Object.assign({}, S.focusLog);
+S.badges = Object.assign({}, S.badges);
+S.journal = Object.assign({}, S.journal);
+/* Compteurs cumulés (badges) : au premier lancement, repris de l'historique déjà là. */
+if (!S.stats || typeof S.stats !== 'object') S.stats = {
+    focusSec: Object.values(S.focusLog).reduce((a, b) => a + b, 0),
+    tasksDone: Object.values(S.history).reduce((a, h) => a + ((h && h.d) || 0), 0),
+    sessions: S.tasks.reduce((a, t) => a + (t.pomos || 0), 0),
+    perfect: {}
+};
+S.stats.perfect = Object.assign({}, S.stats.perfect);
 ['tasks', 'habits', 'notes', 'goals', 'recurring'].forEach(k => { if (!Array.isArray(S[k])) S[k] = []; });
 
 /* Chaque enregistrement note aussi le bilan des tâches du jour : c'est ce qui alimente le graphique,
@@ -1088,7 +1312,7 @@ function save() {
    Les données vivent dans l'espace privé du compte (data/users/<id>/focus), que personne d'autre ne lit.
    Ensuite le plus récent gagne. Un appareil qui se synchronise pour la première fois fusionne ses données
    avec celles du compte (rien n'est perdu, quel que soit l'appareil ouvert en premier) ; compte vide : il envoie les siennes. */
-const SYNCED = ['tasks', 'habits', 'notes', 'goals', 'recurring', 'carry', 'history', 'focusLog', 'theme', 'day'];
+const SYNCED = ['tasks', 'habits', 'notes', 'goals', 'recurring', 'carry', 'history', 'focusLog', 'badges', 'journal', 'stats', 'eveRemind', 'theme', 'day'];
 let syncRef = null, syncReady = false, applyingRemote = false, syncT = null, writing = Promise.resolve(), syncErr = false;
 let booting = true, lastJSON = null;   // pendant le démarrage, rien ne compte comme une modification récente
 function snapshotOf() {
@@ -1121,6 +1345,10 @@ function adoptRemote(body) {
     ['tasks', 'habits', 'notes', 'goals', 'recurring'].forEach(k => { if (!Array.isArray(S[k])) S[k] = []; });
     S.history = Object.assign({}, S.history);
     S.focusLog = Object.assign({}, S.focusLog);
+    S.badges = Object.assign({}, S.badges);
+    S.journal = Object.assign({}, S.journal);
+    if (!S.stats || typeof S.stats !== 'object') S.stats = { focusSec: 0, tasksDone: 0, sessions: 0, perfect: {} };
+    S.stats.perfect = Object.assign({}, S.stats.perfect);
     if (d.pomo) { Object.assign(S.pomo.dur, d.pomo.dur || {}); S.pomo.auto = !!d.pomo.auto; }
     if (current) {                                        // ne pas perdre la note en cours d'écriture
         const i = S.notes.findIndex(n => n.id === current.id);
@@ -1150,6 +1378,13 @@ function mergeFirst(body) {
         carry: 'carry' in d ? d.carry : mine.carry,
         history: Object.assign({}, mine.history, d.history),
         focusLog: (() => { const o = Object.assign({}, d.focusLog); Object.entries(mine.focusLog || {}).forEach(([k, v]) => o[k] = Math.max(o[k] || 0, v)); return o; })(),
+        badges: Object.assign({}, mine.badges, d.badges),
+        journal: Object.assign({}, mine.journal, d.journal),
+        eveRemind: 'eveRemind' in d ? d.eveRemind : mine.eveRemind,
+        stats: (() => {
+            const a = mine.stats || {}, b = d.stats || {};
+            return { focusSec: Math.max(a.focusSec || 0, b.focusSec || 0), tasksDone: Math.max(a.tasksDone || 0, b.tasksDone || 0), sessions: Math.max(a.sessions || 0, b.sessions || 0), perfect: Object.assign({}, a.perfect, b.perfect) };
+        })(),
         theme: d.theme || mine.theme, day: d.day || mine.day,
         pomo: d.pomo || mine.pomo
     };
@@ -1320,15 +1555,29 @@ $('#acctFile').onchange = async e => {
         msg.className = 'sheet-err ok';
         const n = (k, w) => { const c = (data[k] || []).length; return c + ' ' + w + (c > 1 ? 's' : ''); };
         msg.textContent = 'Importé : ' + n('tasks', 'tâche') + ', ' + n('habits', 'habitude') + ', ' + n('notes', 'note') + ', ' + n('goals', 'objectif') + ', réunis avec les tiens.';
+        toast('Données importées');
     } catch { msg.textContent = "Ce fichier n'est pas un export de Focus."; }
 };
-$('#acctExport').onclick = () => {
+async function exportData() {
+    const json = JSON.stringify({ rev: S.rev || Date.now(), data: snapshotOf() }, null, 1), name = 'focus-donnees-' + today() + '.json';
+    const FS = NATIVE && CAP.Plugins && CAP.Plugins.Filesystem, SH = NATIVE && CAP.Plugins && CAP.Plugins.Share;
+    if (FS && SH) {                                         // appli Android : fichier puis menu de partage (Drive, mail…)
+        try {
+            const r = await FS.writeFile({ path: name, data: json, directory: 'CACHE', encoding: 'utf8' });
+            await SH.share({ title: 'Données Focus', url: r.uri, dialogTitle: 'Enregistrer ou envoyer tes données' });
+        } catch { toast("L'export n'a pas abouti"); }
+        return;
+    }
     const blob = new Blob([JSON.stringify({ rev: S.rev || Date.now(), data: snapshotOf() }, null, 1)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob); a.download = 'focus-donnees-' + today() + '.json';
     document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-};
+    toast('Fichier de sauvegarde téléchargé');
+}
+$('#acctExport').onclick = exportData;
+$('#acctExport2').onclick = exportData;
+$('#acctImport2').onclick = () => $('#acctFile').click();
 
 /* Widget Windows : le service worker ne lit pas le stockage de la page, on lui envoie donc la liste du jour
    (et celle de demain, pour qu'il bascule seul à minuit). Envoi groupé pour ne pas inonder pendant la frappe. */
@@ -1358,6 +1607,7 @@ const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch {
    Les tâches récurrentes prévues ce jour-là sont ajoutées. Les habitudes, elles, sont stockées par date. */
 function rollover() {
     const t = today(), old = keyOf(shift(-120));
+    S.tasks.forEach(x => { if (!(x.date >= t || (S.carry && !x.done)) && !x.done) goalAdj(x.goalId, -1, 0); });
     S.tasks = S.tasks.filter(x => x.date >= t || (S.carry && !x.done));
     S.tasks.forEach(x => { if (x.date < t) { x.from = x.from || x.date; x.date = t; } });
     genRecurring();
@@ -1406,43 +1656,82 @@ function toast(msg) {
     const t = $('#toast'); t.textContent = msg; t.classList.add('on');
     clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 2600);
 }
+const CATS = { ecole: 'École', sport: 'Sport', perso: 'Perso' };
+const PRIOS = { urgent: 'Urgent', important: 'Important', later: 'Plus tard' };
+const RING = '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><circle cx="8" cy="8" r="2"/></svg>';
+const prioRank = t => ({ urgent: 0, important: 1, later: 3 })[t.prio] ?? 2;
+/* Objectifs reliés : chaque objectif garde le compte des tâches qui lui sont liées et de celles terminées. */
+function goalAdj(id, dAll, dDone) {
+    const g = id && S.goals.find(x => x.id === id);
+    if (!g) return;
+    g.tAll = Math.max(0, (g.tAll || 0) + dAll);
+    g.tDone = Math.max(0, Math.min(g.tAll, (g.tDone || 0) + dDone));
+}
+function setTaskGoal(t, id) {
+    if (t.goalId === id) return;
+    if (t.goalId) goalAdj(t.goalId, -1, t.done ? -1 : 0);
+    t.goalId = id || '';
+    if (id) goalAdj(id, 1, t.done ? 1 : 0);
+}
+function toggleTask(t) {
+    t.done = !t.done;
+    S.stats.tasksDone = Math.max(0, (S.stats.tasksDone || 0) + (t.done ? 1 : -1));
+    goalAdj(t.goalId, 0, t.done ? 1 : -1);
+    buzz(t.done ? 12 : 0); save(); render();
+}
+function deleteTask(t) {
+    if (!t.done) goalAdj(t.goalId, -1, 0);
+    S.tasks = S.tasks.filter(x => x !== t);
+    if (P.taskId === t.id) P.taskId = '';
+    save(); render();
+}
 function taskRow(t) {
     const linked = P.taskId === t.id && !t.done;
-    const li = el('li', 'item' + (t.done ? ' done' : '') + (t.star && !t.done ? ' star' : '') + (linked ? ' linked' : ''));
-    li.append(el('span', 'check', CHECK));
+    const li = el('li', 'item task' + (t.done ? ' done' : '') + (t.star && !t.done ? ' star' : '') + (linked ? ' linked' : '') + (t.cat ? ' cat-' + t.cat : ''));
+    const chk = el('button', 'check-btn', '<span class="check">' + CHECK + '</span>');
+    chk.type = 'button';
+    chk.setAttribute('aria-label', t.done ? 'Marquer comme pas faite' : 'Marquer comme faite');
+    chk.onclick = e => { e.stopPropagation(); toggleTask(t); };
+    li.append(chk);
     const body = el('div', 'body'); body.append(txt('div', 'title', t.text));
     const sub = el('div', 'sub');
+    if (t.prio) sub.append(txt('span', 'tag p-' + t.prio, PRIOS[t.prio]));
+    if (t.cat) { const c = el('span', 'tag c-' + t.cat, '<i></i>'); c.append(CATS[t.cat]); sub.append(c); }
+    if (t.subs && t.subs.length) sub.append(txt('span', 'subs-n', '☑ ' + t.subs.filter(x => x.done).length + '/' + t.subs.length));
+    if (t.time) sub.append(el('span', 'pomos', BELL.replace('<svg', '<svg style="width:10px;height:10px;fill:none;stroke:currentColor;stroke-width:1.8"') + ' ' + t.time));
     if (t.recId) sub.append(el('span', '', LOOP + ' Récurrente'));
     if (t.from && t.from < today()) {
         const d = new Date(t.from + 'T12:00:00');
         sub.append(txt('span', 'late', 'Reportée · ' + d.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric' }).replace('.', '')));
     }
-    if (t.pomos) sub.append(el('span', 'pomos', CLOCK + ' ' + t.pomos + ' session' + (t.pomos > 1 ? 's' : '')));
+    if ((t.focusSec || 0) >= 60 || t.pomos) {
+        const f = el('span', 'pomos', CLOCK);
+        f.append(' ' + [(t.focusSec || 0) >= 60 ? fmtDur(t.focusSec) : '', t.pomos ? t.pomos + ' session' + (t.pomos > 1 ? 's' : '') : ''].filter(Boolean).join(' · '));
+        sub.append(f);
+    }
     if (linked) sub.append(txt('b', '', 'En cours au pomodoro'));
     if (sub.childNodes.length) body.append(sub);
+    body.onclick = () => openTask(t);
     li.append(body);
     const isToday = t.date <= today();
     const st = el('button', 'icon-btn star-btn' + (t.star ? ' on' : ''), STAR);
-    st.setAttribute('aria-label', t.star ? 'Retirer des essentielles' : 'Marquer comme essentielle');
-    st.title = t.star ? 'Retirer des essentielles' : 'Essentielle du jour (3 max)';
+    st.type = 'button';
+    st.setAttribute('aria-label', t.star ? 'Retirer des priorités du jour' : 'Priorité du jour (3 max)');
+    st.title = t.star ? 'Retirer des priorités du jour' : 'Priorité du jour (3 max)';
     st.onclick = e => {
         e.stopPropagation();
         if (!t.star) {
             const n = S.tasks.filter(x => x.star && !x.done && (x.date <= today()) === isToday).length;
-            if (n >= MAX_TOP) return toast('3 essentielles maximum : retire une étoile avant d\'en ajouter une');
+            if (n >= MAX_TOP) return toast('3 priorités du jour maximum : retire une étoile avant d\'en ajouter une');
         }
         t.star = !t.star; buzz(8); save(); render();
     };
-    const mv = txt('button', 'icon-btn', isToday ? '→' : '←');
-    mv.setAttribute('aria-label', isToday ? 'Reporter à demain' : "Faire aujourd'hui");
-    mv.title = isToday ? 'Reporter à demain' : "Faire aujourd'hui";
-    mv.onclick = e => { e.stopPropagation(); li.classList.add('out'); setTimeout(() => { t.date = isToday ? tomorrow() : today(); t.done = false; save(); render(); }, 220); };
     const rm = txt('button', 'icon-btn', '×');
+    rm.type = 'button';
     rm.setAttribute('aria-label', 'Supprimer');
-    rm.onclick = e => { e.stopPropagation(); li.classList.add('out'); setTimeout(() => { S.tasks = S.tasks.filter(x => x !== t); save(); render(); }, 220); };
-    if (!t.done) li.append(st, mv);
+    rm.onclick = e => { e.stopPropagation(); li.classList.add('out'); setTimeout(() => deleteTask(t), 220); };
+    if (!t.done) li.append(st);
     li.append(rm);
-    li.onclick = () => { t.done = !t.done; buzz(t.done ? 12 : 0); save(); render(); };
     return li;
 }
 function habitTodayRow(h) {
@@ -1461,12 +1750,13 @@ function toggleHabit(h) {
     if (h.log[k]) delete h.log[k]; else { h.log[k] = 1; buzz(12); }
     save(); render();
 }
-/* Ordre du jour : les essentielles (3 max), puis habitudes, puis tâches, et tout ce qui est fait en bas. */
-function todayRows() {
-    const now = new Date(), t = today();
+/* Ordre du jour : les priorités du jour (3 max), puis habitudes, puis tâches par priorité, et tout ce qui est fait en bas.
+   Avec un filtre de catégorie, seules les tâches de cette catégorie restent. */
+function todayRows(filtered) {
+    const now = new Date(), t = today(), f = filtered ? S.catFilter : '';
     const rows = [
-        ...S.habits.filter(h => planned(h, now)).map(h => ({ habit: h, text: h.text, done: !!h.log[t], rank: 1 })),
-        ...S.tasks.filter(x => x.date <= t).map(x => ({ task: x, text: x.text, done: !!x.done, star: !!x.star, rank: x.star ? 0 : 2 }))
+        ...(f ? [] : S.habits.filter(h => planned(h, now)).map(h => ({ habit: h, text: h.text, done: !!h.log[t], rank: 1 }))),
+        ...S.tasks.filter(x => x.date <= t && (!f || x.cat === f)).map(x => ({ task: x, text: x.text, done: !!x.done, star: !!x.star, rank: x.star ? 0 : 2 + prioRank(x) / 10 }))
     ];
     return rows.sort((a, b) => (a.done - b.done) || (a.rank - b.rank));
 }
@@ -1504,7 +1794,7 @@ function habitRow(h) {
 let remEdit = null;
 function remRow(h) {
     const li = el('li', 'rem-edit'), chips = el('div', 'rem-chips');
-    li.append(txt('span', 'label', 'Rappels'));
+    li.append(txt('span', 'label', 'Rappels à heure fixe'));
     (h.times || []).forEach(t => {
         const c = el('span', 'rem-chip'); c.append(txt('span', '', t));
         const x = txt('button', '', '×'); x.type = 'button'; x.setAttribute('aria-label', 'Retirer le rappel de ' + t);
@@ -1521,6 +1811,14 @@ function remRow(h) {
     };
     add.append(inp, go);
     li.append(chips, add, txt('span', 'rem-hint', NATIVE ? 'Le téléphone te prévient à ces heures, même appli fermée.' : 'Rappel envoyé si Focus est ouvert (dans l\'appli Android : même fermée).'));
+    const gl = el('label', 'ts-sec'), gs = el('select');
+    gl.style.marginTop = '4px';
+    gl.append(txt('span', 'label', 'Objectif lié'));
+    gs.setAttribute('aria-label', 'Objectif lié à cette habitude');
+    gs.append(new Option('Aucun objectif', ''), ...S.goals.filter(g => !g.reached).map(g => new Option(g.text, g.id)));
+    gs.value = h.goalId || '';
+    gs.onchange = () => { h.goalId = gs.value; save(); render(); };
+    gl.append(gs); li.append(gl);
     return li;
 }
 
@@ -1529,27 +1827,32 @@ function render() {
     $('#dateLine').innerHTML = `<small>${now.toLocaleDateString('fr-FR', { weekday: 'long' })}<span class="sync-st"></span></small>${now.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}`;
     setSyncLabel();
 
-    const rows = todayRows(), list = $('#todayList');
+    const rows = todayRows(true), all = todayRows(false), list = $('#todayList');
     list.replaceChildren();
     const tops = rows.filter(r => r.star && !r.done);
     if (tops.length) {
-        const g = el('li', 'group-lbl'); g.append(txt('span', '', 'Essentielles'), txt('b', '', tops.length + '/' + MAX_TOP));
+        const g = el('li', 'group-lbl'); g.append(txt('span', '', 'Priorités du jour'), txt('b', '', tops.length + '/' + MAX_TOP));
         list.append(g, ...tops.map(r => taskRow(r.task)));
         if (rows.length > tops.length) list.append(txt('li', 'group-lbl', 'Le reste'));
     }
     rows.filter(r => !tops.includes(r)).forEach(r => list.append(r.habit ? habitTodayRow(r.habit) : taskRow(r.task)));
-    if (!rows.length) list.append(txt('div', 'empty', 'Rien de prévu'));
-    const p = rows.length ? Math.round(rows.filter(r => r.done).length / rows.length * 100) : 0;
+    if (!rows.length) list.append(txt('div', 'empty', S.catFilter ? 'Rien dans cette catégorie' : 'Rien de prévu'));
+    const p = all.length ? Math.round(all.filter(r => r.done).length / all.length * 100) : 0;
     $('#pct').textContent = p + '%';
     $('#fill').style.width = p + '%';
 
-    const tasksTmr = S.tasks.filter(x => x.date > t).sort((a, b) => !!b.star - !!a.star);
+    const tm = tomorrow(), f = S.catFilter;
+    const tasksTmr = S.tasks.filter(x => x.date === tm && (!f || x.cat === f)).sort((a, b) => (!!b.star - !!a.star) || (prioRank(a) - prioRank(b)));
     const tl = $('#tmrList');
     tl.replaceChildren(...tasksTmr.map(taskRow));
     if (!tasksTmr.length) tl.append(txt('div', 'empty', '—'));
     $('#tmrCount').textContent = tasksTmr.length ? '· ' + tasksTmr.length : '';
     $('#tmrToggle').classList.toggle('open', S.tmrOpen);
     $('#tmrBody').classList.toggle('open', S.tmrOpen);
+    renderFilters();
+    renderView();
+    renderEveBtn();
+    if (tsTask) renderTaskSheet();
     renderRecurring();
     renderTaskPick();
 
@@ -1568,7 +1871,10 @@ function render() {
     renderProgress();
     renderGoals();
     renderFocus();
+    renderFsTasks();
+    renderBadges();
     scheduleReminders();
+    checkBadges();
 }
 
 /* ---------- Ajouts ---------- */
@@ -1592,11 +1898,414 @@ document.querySelectorAll('form[data-add]').forEach(f => f.addEventListener('sub
     if (!text) return input.focus();
     const kind = f.dataset.add;
     if (kind === 'habit') { S.habits.push({ id: uid(), text, days: pickDays.slice(), log: {}, created: today() }); pickDays = [0, 1, 2, 3, 4, 5, 6]; renderDays(); }
-    else S.tasks.push({ id: uid(), text, done: false, star: false, date: kind === 'today' ? today() : tomorrow() });
+    else S.tasks.push({ id: uid(), text, done: false, star: false, cat: S.catFilter || '', date: kind === 'today' ? today() : tomorrow() });
     input.value = '';
     buzz(8); save(); render();
 }));
 $('#tmrToggle').onclick = () => { if (wide()) return; S.tmrOpen = !S.tmrOpen; save(); render(); };
+
+/* ---------- Filtre par catégorie ---------- */
+function renderFilters() {
+    const box = $('#catFilter'), t = today();
+    const count = c => S.tasks.filter(x => !x.done && x.date >= t && (!c || x.cat === c)).length;
+    const mk = (c, label) => {
+        const b = el('button', S.catFilter === c ? 'on' : '');
+        b.type = 'button';
+        if (c) b.append(Object.assign(el('i'), { style: 'background:var(--cat-' + c + ')' }));
+        b.append(label, txt('b', '', count(c)));
+        b.setAttribute('aria-pressed', S.catFilter === c);
+        b.onclick = () => { S.catFilter = S.catFilter === c ? '' : c; save(); render(); };
+        return b;
+    };
+    box.replaceChildren(mk('', 'Toutes'), ...Object.entries(CATS).map(([c, l]) => mk(c, l)));
+}
+
+/* ---------- Vues : jour, semaine, mois ---------- */
+let calWeek = 0, calMonth = 0, calSel = null, calAdd = null, dragId = null;
+function renderView() {
+    const v = S.view || 'jour';
+    document.querySelectorAll('#viewSeg button').forEach(b => { b.classList.toggle('active', b.dataset.v === v); b.setAttribute('aria-selected', b.dataset.v === v); });
+    $('#dayView').hidden = v !== 'jour';
+    $('#calView').hidden = v === 'jour';
+    if (v !== 'jour') renderCal();
+}
+document.querySelectorAll('#viewSeg button').forEach(b => b.onclick = () => { S.view = b.dataset.v; save(); render(); });
+const tasksOn = k => S.tasks.filter(x => x.date === k && (!S.catFilter || x.cat === S.catFilter))
+    .sort((a, b) => (a.done - b.done) || (!!b.star - !!a.star) || (prioRank(a) - prioRank(b)));
+function calChip(t) {
+    const b = el('button', 'cal-task' + (t.done ? ' done' : ''));
+    b.type = 'button';
+    b.draggable = !t.done;
+    b.append(el('i', t.cat ? 'c-' + t.cat : ''));
+    if (t.star) b.insertAdjacentHTML('beforeend', STAR);
+    b.append(txt('span', '', t.text));
+    b.title = t.text;
+    b.onclick = () => openTask(t);
+    b.addEventListener('dragstart', e => { dragId = t.id; b.classList.add('dragging'); try { e.dataTransfer.setData('text/plain', t.id); e.dataTransfer.effectAllowed = 'move'; } catch {} });
+    b.addEventListener('dragend', () => { dragId = null; b.classList.remove('dragging'); });
+    return b;
+}
+/* Glisser une tâche sur un autre jour (PC). Sur téléphone, on change le jour dans sa fiche. */
+function dropZone(node, k) {
+    if (k < today()) return;
+    node.addEventListener('dragover', e => { if (!dragId) return; e.preventDefault(); node.classList.add('over'); });
+    node.addEventListener('dragleave', () => node.classList.remove('over'));
+    node.addEventListener('drop', e => {
+        e.preventDefault(); node.classList.remove('over');
+        const t = S.tasks.find(x => x.id === dragId); dragId = null;
+        if (!t || t.date === k) return;
+        t.date = k; t.from = ''; buzz(8); save(); render();
+        toast('Déplacée au ' + new Date(k + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }));
+    });
+}
+function calAddForm(k) {
+    const f = el('form', 'cal-add'), inp = el('input'), go = txt('button', 'add-btn', '+');
+    inp.placeholder = 'Nouvelle tâche'; inp.maxLength = 140; inp.autocomplete = 'off'; inp.setAttribute('aria-label', 'Nouvelle tâche pour ce jour');
+    go.type = 'submit'; go.style.cssText = 'width:34px;height:34px;border-radius:10px;font-size:18px';
+    f.append(inp, go);
+    f.onsubmit = e => {
+        e.preventDefault();
+        const text = inp.value.trim(); if (!text) return inp.focus();
+        S.tasks.push({ id: uid(), text, done: false, star: false, cat: S.catFilter || '', date: k });
+        calAdd = k; buzz(8); save(); render();
+        setTimeout(() => { const i = document.querySelector('#calView .cal-add input'); if (i) i.focus(); }, 30);
+    };
+    return f;
+}
+function renderCal() {
+    const box = $('#calView'), t = today(), v = S.view, cap = x => x.charAt(0).toUpperCase() + x.slice(1), fmtD = (d, o) => d.toLocaleDateString('fr-FR', o);
+    box.replaceChildren();
+    const head = el('div', 'cal-head'), prev = txt('button', '', '‹'), next = txt('button', '', '›'), back = txt('button', 'txt', "Aujourd'hui"), h2 = el('h2');
+    [prev, next, back].forEach(b => b.type = 'button');
+    prev.setAttribute('aria-label', v === 'semaine' ? 'Semaine précédente' : 'Mois précédent');
+    next.setAttribute('aria-label', v === 'semaine' ? 'Semaine suivante' : 'Mois suivant');
+    head.append(h2, back, prev, next);
+    box.append(head);
+    if (v === 'semaine') {
+        const days = weekDays(calWeek);
+        h2.textContent = fmtD(days[0], { day: 'numeric', month: 'short' }) + ' – ' + fmtD(days[6], { day: 'numeric', month: 'short', year: 'numeric' });
+        back.hidden = calWeek === 0;
+        prev.onclick = () => { calWeek--; renderCal(); };
+        next.onclick = () => { calWeek++; renderCal(); };
+        back.onclick = () => { calWeek = 0; renderCal(); };
+        const grid = el('div', 'cal-week');
+        days.forEach(d => {
+            const k = keyOf(d), col = el('div', 'cal-day' + (k === t ? ' today' : '') + (k < t ? ' past' : ''));
+            const dh = el('div', 'cal-dh'); dh.append(fmtD(d, { weekday: 'short' }).replace('.', ''), txt('b', '', d.getDate()));
+            col.append(dh);
+            if (k < t) {
+                const h = S.history[k];
+                col.append(txt('div', 'cal-past', h && h.t ? '✓ ' + h.d + '/' + h.t + ' faites' : '—'));
+            } else {
+                tasksOn(k).forEach(x => col.append(calChip(x)));
+                if (calAdd === k) col.append(calAddForm(k));
+                else { const plus = txt('button', 'cal-plus', '+ Ajouter'); plus.type = 'button'; plus.onclick = () => { calAdd = k; renderCal(); const i = col.querySelector('input'); if (i) i.focus(); }; col.append(plus); }
+                dropZone(col, k);
+            }
+            grid.append(col);
+        });
+        box.append(grid);
+        return;
+    }
+    // Mois
+    const base = new Date(); base.setDate(1); base.setMonth(base.getMonth() + calMonth); base.setHours(12, 0, 0, 0);
+    h2.textContent = cap(fmtD(base, { month: 'long', year: 'numeric' }));
+    back.hidden = calMonth === 0;
+    prev.onclick = () => { calMonth--; renderCal(); };
+    next.onclick = () => { calMonth++; renderCal(); };
+    back.onclick = () => { calMonth = 0; calSel = t; renderCal(); };
+    if (!calSel) calSel = t;
+    const wrap = el('div', 'cal-month-wrap'), grid = el('div', 'cal-month');
+    ['L', 'M', 'M', 'J', 'V', 'S', 'D'].forEach(x => grid.append(txt('div', 'cal-wd', x)));
+    const start = shift(-dow(base), base);
+    for (let i = 0; i < 42; i++) {
+        const d = shift(i, start), k = keyOf(d);
+        if (i >= 35 && d.getMonth() !== base.getMonth()) break;
+        const cell = el('button', 'cal-cell' + (d.getMonth() !== base.getMonth() ? ' out' : '') + (k < t ? ' past' : '') + (k === t ? ' today' : '') + (k === calSel ? ' sel' : ''));
+        cell.type = 'button';
+        cell.append(txt('span', '', d.getDate()));
+        const dots = el('div', 'cal-dots');
+        if (k < t) { const h = S.history[k]; if (h && h.t) dots.append('✓' + h.d); }
+        else {
+            const ts = tasksOn(k).filter(x => !x.done);
+            ts.slice(0, 4).forEach(x => dots.append(el('i', x.cat ? 'c-' + x.cat : '')));
+            if (ts.length > 4) dots.append('+' + (ts.length - 4));
+        }
+        cell.append(dots);
+        cell.setAttribute('aria-label', fmtD(d, { weekday: 'long', day: 'numeric', month: 'long' }));
+        cell.onclick = () => { calSel = k; calAdd = null; renderCal(); };
+        dropZone(cell, k);
+        grid.append(cell);
+    }
+    const panel = el('div', 'cal-panel'), sd = new Date(calSel + 'T12:00:00');
+    panel.append(txt('h3', '', cap(fmtD(sd, { weekday: 'long', day: 'numeric', month: 'long' }))));
+    if (calSel < t) {
+        const h = S.history[calSel];
+        panel.append(txt('div', 'cal-past', h && h.t ? h.d + ' tâche' + (h.d > 1 ? 's' : '') + ' faite' + (h.d > 1 ? 's' : '') + ' sur ' + h.t : 'Pas de tâche enregistrée ce jour-là.'));
+    } else {
+        const ul = el('ul', 'list'), ts = tasksOn(calSel);
+        ul.append(...ts.map(taskRow));
+        if (!ts.length) ul.append(txt('div', 'empty', 'Rien de prévu'));
+        panel.append(calAddForm(calSel), ul);
+    }
+    wrap.append(grid, panel);
+    box.append(wrap);
+}
+
+/* ---------- Fiche d'une tâche : priorité, catégorie, jour, rappel, objectif, sous-tâches ---------- */
+let tsTask = null;
+function openTask(t) { tsTask = t; renderTaskSheet(); $('#taskSheet').classList.add('on'); }
+function closeTask() {
+    if (tsTask && !tsTask.text.trim()) tsTask.text = 'Sans titre';
+    tsTask = null; $('#taskSheet').classList.remove('on'); disarmTs(); save(); render();
+}
+function chipSet(box, entries, cur, onPick) {
+    box.replaceChildren(...entries.map(([v, label, dot]) => {
+        const b = el('button', cur === v ? 'on' : ''); b.type = 'button';
+        if (dot) b.append(Object.assign(el('i'), { style: 'background:var(' + dot + ')' }));
+        b.append(label); b.setAttribute('aria-pressed', cur === v);
+        b.onclick = () => onPick(v);
+        return b;
+    }));
+}
+function renderTaskSheet() {
+    const t = tsTask; if (!t) return;
+    if (!S.tasks.includes(t)) return closeTask();
+    if (document.activeElement !== $('#tsTitle')) $('#tsTitle').value = t.text;
+    const upd = () => { save(); render(); };
+    chipSet($('#tsPrio'), Object.entries(PRIOS), t.prio || '', v => { t.prio = t.prio === v ? '' : v; upd(); });
+    chipSet($('#tsCat'), Object.entries(CATS).map(([c, l]) => [c, l, '--cat-' + c]), t.cat || '', v => { t.cat = t.cat === v ? '' : v; upd(); });
+    const td = today(), tm = tomorrow(), wk = keyOf(shift(7));
+    chipSet($('#tsWhen'), [[td, "Aujourd'hui"], [tm, 'Demain'], [wk, 'Dans 1 semaine']], t.date <= td ? td : t.date, v => { t.date = v; t.done = false; t.from = ''; upd(); });
+    $('#tsDate').value = t.date < td ? td : t.date; $('#tsDate').min = td;
+    $('#tsTime').value = t.time || '';
+    const gs = $('#tsGoal');
+    gs.replaceChildren(new Option('Aucun objectif', ''), ...S.goals.filter(g => !g.reached || g.id === t.goalId).map(g => new Option(g.text, g.id)));
+    gs.value = t.goalId || '';
+    const subs = t.subs || [], ul = $('#tsSubs');
+    $('#tsSubN').textContent = subs.length ? subs.filter(x => x.done).length + '/' + subs.length : '';
+    ul.replaceChildren(...subs.map(x => {
+        const li = el('li', x.done ? 'done' : ''), c = el('span', 'check', CHECK), tx = txt('span', '', x.text), rm = txt('button', 'x', '×');
+        rm.type = 'button'; rm.setAttribute('aria-label', 'Retirer cette étape');
+        const tog = () => { x.done = !x.done; buzz(x.done ? 8 : 0); upd(); };
+        c.onclick = tog; tx.onclick = tog;
+        rm.onclick = () => { t.subs = t.subs.filter(y => y !== x); upd(); };
+        li.append(c, tx, rm); return li;
+    }));
+    const fo = $('#tsFocus'); fo.replaceChildren();
+    fo.append(txt('span', '', (t.focusSec || 0) >= 60 || t.pomos ? fmtDur(t.focusSec || 0) + ' de focus · ' + (t.pomos || 0) + ' session' + ((t.pomos || 0) > 1 ? 's' : '') : 'Pas encore de session'));
+    if (!t.done) {
+        const go = txt('button', '', P.taskId === t.id ? 'Liée au pomodoro' : 'Travailler dessus');
+        go.type = 'button';
+        go.onclick = () => {
+            P.taskId = t.id; if (t.date > td) t.date = td;
+            closeTask(); slider.scrollTo({ left: 3 * slider.clientWidth, behavior: 'smooth' });
+        };
+        fo.append(go);
+    }
+}
+let tsT = null;
+$('#tsTitle').oninput = e => { if (!tsTask) return; tsTask.text = e.target.value; clearTimeout(tsT); tsT = setTimeout(() => { save(); render(); }, 400); };
+$('#tsDate').onchange = e => { if (!tsTask) return; const v = e.target.value || today(); tsTask.date = v < today() ? today() : v; tsTask.done = false; tsTask.from = ''; save(); render(); };
+$('#tsTime').onchange = e => { if (!tsTask) return; tsTask.time = e.target.value || ''; if (tsTask.time) askNotify(); save(); render(); };
+$('#tsGoal').onchange = e => { if (!tsTask) return; setTaskGoal(tsTask, e.target.value); save(); render(); };
+$('#tsSubForm').addEventListener('submit', e => {
+    e.preventDefault(); if (!tsTask) return;
+    const inp = $('#tsSubIn'), text = inp.value.trim(); if (!text) return inp.focus();
+    tsTask.subs = [...(tsTask.subs || []), { id: uid(), text, done: false }];
+    inp.value = ''; save(); render(); inp.focus();
+});
+let tsDelT = null;
+function disarmTs() { clearTimeout(tsDelT); const b = $('#tsDel'); b.classList.remove('armed'); b.textContent = 'Supprimer'; }
+$('#tsDel').onclick = e => {
+    const b = e.currentTarget;
+    if (!b.classList.contains('armed')) { b.classList.add('armed'); b.textContent = 'Confirmer ?'; tsDelT = setTimeout(disarmTs, 2500); return; }
+    const t = tsTask; tsTask = null; $('#taskSheet').classList.remove('on'); disarmTs();
+    if (t) deleteTask(t);
+};
+$('#tsClose').onclick = closeTask;
+$('#taskSheet').addEventListener('click', e => { if (e.target.id === 'taskSheet') closeTask(); });
+
+/* ---------- Bilan du soir : humeur, une réussite, préparer demain ---------- */
+const MOODS = [[1, 'Difficile'], [2, 'Bof'], [3, 'Correct'], [4, 'Bien'], [5, 'Super']];
+const face = v => { const c = (v - 3) * 1.6; return '<svg class="face" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.2"/><circle class="eye" cx="7.2" cy="8" r="1.1"/><circle class="eye" cx="12.8" cy="8" r="1.1"/><path d="M6.4 12.6 Q10 ' + (12.6 + c) + ' 13.6 12.6"/></svg>'; };
+let eveMood = 0;
+function renderEveBtn() {
+    const j = S.journal[today()], b = $('#eveBtn');
+    b.classList.toggle('done', !!j);
+    b.innerHTML = face(j ? j.mood : 3);
+    b.append(j ? 'Bilan fait · ' + MOODS[j.mood - 1][1] : 'Bilan du soir');
+    b.setAttribute('aria-label', j ? 'Revoir le bilan du soir' : 'Faire le bilan du soir');
+}
+function openEve() {
+    const j = S.journal[today()] || {};
+    eveMood = j.mood || 0;
+    $('#eveWin').value = j.win || '';
+    $('#eveDate').textContent = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }) + ' · une minute pour clore la journée.';
+    renderEve();
+    $('#eveSheet').classList.add('on');
+}
+function renderEve() {
+    const box = $('#eveMoods');
+    box.replaceChildren(...MOODS.map(([v, l]) => {
+        const b = el('button', eveMood === v ? 'on' : '', face(v)); b.type = 'button'; b.append(l);
+        b.setAttribute('aria-pressed', eveMood === v);
+        b.onclick = () => { eveMood = v; buzz(8); renderEve(); };
+        return b;
+    }));
+    const tm = tomorrow(), ul = $('#eveTmr');
+    const ts = S.tasks.filter(x => x.date === tm);
+    ul.replaceChildren(...ts.map(x => {
+        const li = el('li'), tx = txt('span', '', x.text), rm = txt('button', 'x', '×');
+        rm.type = 'button'; rm.setAttribute('aria-label', 'Retirer de demain');
+        rm.onclick = () => { deleteTask(x); renderEve(); };
+        li.append(el('span', 'check'), tx, rm); return li;
+    }));
+    if (!ts.length) ul.append(txt('li', 'rem-hint', 'Rien de prévu pour demain pour l\'instant.'));
+    $('#eveRemSw').classList.toggle('on', !!S.eveRemind);
+}
+$('#eveBtn').onclick = openEve;
+$('#eveTmrForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const inp = $('#eveTmrIn'), text = inp.value.trim(); if (!text) return inp.focus();
+    S.tasks.push({ id: uid(), text, done: false, star: false, cat: '', date: tomorrow() });
+    inp.value = ''; save(); render(); renderEve(); inp.focus();
+});
+$('#eveRemRow').onclick = () => { S.eveRemind = !S.eveRemind; if (S.eveRemind) askNotify(); save(); renderEve(); scheduleReminders(); };
+$('#eveSave').onclick = () => {
+    if (!eveMood) return toast('Choisis ton humeur du jour');
+    S.journal[today()] = { mood: eveMood, win: $('#eveWin').value.trim() };
+    $('#eveSheet').classList.remove('on');
+    toast('Bilan enregistré. Bonne soirée !');
+    save(); render();
+};
+$('#eveClose').onclick = () => $('#eveSheet').classList.remove('on');
+$('#eveSheet').addEventListener('click', e => { if (e.target.id === 'eveSheet') $('#eveSheet').classList.remove('on'); });
+document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    if ($('#taskSheet').classList.contains('on')) closeTask();
+    if ($('#eveSheet').classList.contains('on')) $('#eveSheet').classList.remove('on');
+});
+
+/* ---------- Séries et badges ---------- */
+const bestStreak = () => S.habits.reduce((m, h) => Math.max(m, best(h)), 0);
+const BADGES = [
+    { id: 'p1', icon: '1', label: 'Premier pomodoro', v: () => S.stats.sessions, n: 1 },
+    { id: 's3', icon: '3', label: '3 jours d’affilée', v: bestStreak, n: 3 },
+    { id: 's7', icon: '7', label: '7 jours d’affilée', v: bestStreak, n: 7 },
+    { id: 's30', icon: '30', label: '30 jours d’affilée', v: bestStreak, n: 30 },
+    { id: 'f1', icon: '1 h', label: '1 h de focus', v: () => S.stats.focusSec / 3600, n: 1 },
+    { id: 'f10', icon: '10 h', label: '10 h de focus', v: () => S.stats.focusSec / 3600, n: 10 },
+    { id: 'f50', icon: '50 h', label: '50 h de focus', v: () => S.stats.focusSec / 3600, n: 50 },
+    { id: 't10', icon: '10', label: '10 tâches terminées', v: () => S.stats.tasksDone, n: 10 },
+    { id: 't50', icon: '50', label: '50 tâches terminées', v: () => S.stats.tasksDone, n: 50 },
+    { id: 't100', icon: '100', label: '100 tâches terminées', v: () => S.stats.tasksDone, n: 100 },
+    { id: 'p25', icon: '25', label: '25 pomodoros', v: () => S.stats.sessions, n: 25 },
+    { id: 'd1', icon: '★', label: 'Journée parfaite', v: () => Object.keys(S.stats.perfect).length, n: 1 },
+    { id: 'j7', icon: '☾', label: '7 bilans du soir', v: () => Object.keys(S.journal).length, n: 7 }
+];
+let celeQ = [], celeOn = false;
+function checkBadges() {
+    const t = today(), rows = todayRows(false), tasks = rows.filter(r => r.task), habs = rows.filter(r => r.habit);
+    if (tasks.length && habs.length && rows.every(r => r.done) && !S.stats.perfect[t]) S.stats.perfect[t] = 1;
+    const first = !S.badgesInit;                             // premier passage : les badges déjà mérités arrivent sans fête
+    if (first) S.badgesInit = true;
+    const fresh = BADGES.filter(b => !S.badges[b.id] && b.v() >= b.n);
+    if (!fresh.length) { if (first) save(); return; }
+    fresh.forEach(b => S.badges[b.id] = t);
+    save();
+    if (first) { renderBadges(); return; }
+    celeQ.push(...fresh); renderBadges();
+    if (!celeOn) nextCele();
+}
+function nextCele() {
+    const b = celeQ.shift(), box = $('#cele');
+    if (!b) { celeOn = false; box.classList.remove('on'); return; }
+    celeOn = true;
+    box.replaceChildren(txt('div', 'medal', b.icon), txt('h3', '', 'Nouveau badge'), txt('p', '', b.label));
+    const cols = ['#f2c94c', '#ffe58a', '#5aa9ff', '#ff5d5d', '#3ccf7a', '#ffffff'];
+    for (let i = 0; i < 28; i++) {
+        const c = el('i'), a = Math.random() * Math.PI * 2, r = 120 + Math.random() * 180;
+        c.style.cssText = `--x:${Math.cos(a) * r}px;--y:${Math.sin(a) * r}px;--r:${Math.random() * 720 - 360}deg;--c:${cols[i % cols.length]};animation-delay:${Math.random() * .15}s`;
+        box.append(c);
+    }
+    box.classList.add('on'); buzz([30, 40, 60]);
+    clearTimeout(nextCele.t); nextCele.t = setTimeout(nextCele, 2800);
+}
+$('#cele').onclick = () => { clearTimeout(nextCele.t); nextCele(); };
+function renderBadges() {
+    const box = $('#badgeGrid'); if (!box) return;
+    let got = 0;
+    box.replaceChildren(...BADGES.map(b => {
+        const on = !!S.badges[b.id]; if (on) got++;
+        const d = el('div', 'badge' + (on ? ' on' : ''));
+        d.append(txt('div', 'medal', b.icon), txt('strong', '', b.label));
+        const v = b.v();
+        d.append(txt('span', '', on ? new Date(S.badges[b.id] + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }) : (b.n >= 10 && b.id[0] === 'f' ? Math.floor(v) + ' / ' + b.n + ' h' : Math.min(Math.floor(v), b.n) + ' / ' + b.n)));
+        d.title = b.label + (on ? ' : obtenu' : ' : pas encore');
+        return d;
+    }));
+    $('#badgeCount').textContent = got + '/' + BADGES.length;
+}
+
+/* ---------- Sons d'ambiance (créés par l'appli, sans fichier à télécharger) ---------- */
+let ambCtx = null, ambSrc = null, ambGain = null, ambCur = '';
+const AMB = {};
+function makeAmb(kind, ctx) {
+    const sr = ctx.sampleRate, len = sr * (kind === 'blanc' ? 4 : 12), buf = ctx.createBuffer(2, len, sr);
+    for (let ch = 0; ch < 2; ch++) {
+        const d = buf.getChannelData(ch);
+        let b0 = 0, b1 = 0, b2 = 0, br = 0;
+        for (let i = 0; i < len; i++) {
+            const w = Math.random() * 2 - 1;
+            if (kind === 'blanc') { d[i] = w * .3; continue; }
+            b0 = .99765 * b0 + w * .099046; b1 = .963 * b1 + w * .2965164; b2 = .57 * b2 + w * 1.0526913;
+            const pink = (b0 + b1 + b2 + w * .1848) * .11;
+            br = (br + .02 * w) / 1.02;
+            d[i] = kind === 'pluie' ? pink * .55 + br * 1.1 : br * 2.2 + pink * .1;
+        }
+        if (kind === 'pluie') {                                  // gouttes : petits clics aigus qui s'éteignent vite
+            for (let n = Math.floor(len / sr * 60); n > 0; n--) {
+                const at = Math.floor(Math.random() * len), f = 1500 + Math.random() * 4500, dur = Math.floor(sr * (.004 + Math.random() * .014)), a = .04 + Math.random() * .16;
+                for (let j = 0; j < dur && at + j < len; j++) d[at + j] += Math.sin(2 * Math.PI * f * j / sr) * a * Math.exp(-j / (dur / 4));
+            }
+        }
+        if (kind === 'cafe') {                                   // brouhaha qui ondule + tintements de tasses
+            for (let i = 0; i < len; i++) d[i] *= .6 + .4 * Math.sin(2 * Math.PI * i / sr * .23 + ch) * Math.sin(2 * Math.PI * i / sr * .071 + 1);
+            for (let n = Math.max(3, Math.floor(len / sr * .7)); n > 0; n--) {
+                const at = Math.floor(Math.random() * len), f = 2300 + Math.random() * 2600, dur = Math.floor(sr * .3), a = .03 + Math.random() * .05;
+                for (let j = 0; j < dur && at + j < len; j++) d[at + j] += (Math.sin(2 * Math.PI * f * j / sr) + .5 * Math.sin(2 * Math.PI * f * 2.76 * j / sr)) * a * Math.exp(-j / (sr * .05));
+            }
+        }
+        const fl = Math.floor(sr * .03);                         // pas de clic à la reprise de la boucle
+        for (let i = 0; i < fl; i++) { const g = i / fl; d[i] *= g; d[len - 1 - i] *= g; }
+    }
+    return buf;
+}
+const ambLevel = () => Math.pow((S.ambVol ?? 60) / 100, 2) * .9;
+function stopAmb() {
+    if (ambSrc && ambGain) { const s0 = ambSrc; ambGain.gain.setTargetAtTime(0, ambCtx.currentTime, .15); setTimeout(() => { try { s0.stop(); } catch {} }, 600); }
+    ambSrc = null; ambCur = '';
+}
+function playAmb(kind) {
+    if (ambCur === kind) { stopAmb(); renderAmb(); return; }
+    stopAmb();
+    try {
+        ambCtx = ambCtx || new (window.AudioContext || window.webkitAudioContext)();
+        ambCtx.resume();
+        AMB[kind] = AMB[kind] || makeAmb(kind, ambCtx);
+        ambGain = ambCtx.createGain(); ambGain.gain.value = 0; ambGain.connect(ambCtx.destination);
+        ambSrc = ambCtx.createBufferSource(); ambSrc.buffer = AMB[kind]; ambSrc.loop = true; ambSrc.connect(ambGain); ambSrc.start();
+        ambGain.gain.setTargetAtTime(ambLevel(), ambCtx.currentTime, .3);
+        ambCur = kind;
+    } catch { toast('Le son ne peut pas démarrer sur cet appareil'); }
+    renderAmb();
+}
+function renderAmb() { document.querySelectorAll('#amb button').forEach(b => { b.classList.toggle('on', b.dataset.s === ambCur); b.setAttribute('aria-pressed', b.dataset.s === ambCur); }); }
+document.querySelectorAll('#amb button').forEach(b => b.onclick = () => playAmb(b.dataset.s));
+$('#ambVol').value = S.ambVol ?? 60;
+$('#ambVol').oninput = e => { S.ambVol = +e.target.value; if (ambGain && ambCtx) ambGain.gain.setTargetAtTime(ambLevel(), ambCtx.currentTime, .05); };
+$('#ambVol').onchange = () => save();
 
 /* ---------- Tâches récurrentes ----------
    Comme une habitude (des jours de la semaine), mais c'est une vraie tâche qui apparaît sur la liste ces jours-là,
@@ -1872,7 +2581,7 @@ function renderMini() {
     rows.forEach(r => {
         const li = el('li', 'mini-item' + (r.done ? ' done' : '') + (r.star ? ' star' : ''));
         li.append(el('span', 'check', CHECK), txt('span', '', r.text));
-        li.onclick = () => { if (r.habit) return toggleHabit(r.habit); r.task.done = !r.task.done; buzz(r.task.done ? 12 : 0); save(); render(); };
+        li.onclick = () => { if (r.habit) return toggleHabit(r.habit); toggleTask(r.task); };
         list.append(li);
     });
     if (!rows.length) list.append(txt('li', 'mini-empty', 'Rien de prévu'));
@@ -2021,7 +2730,7 @@ function renderWeek() {
         bar.title = d.d.toLocaleDateString('fr-FR', { weekday: 'long' }) + ' : ' + fmtDur(f[i]) + ' de focus';
         bars.append(bar);
         const meta = el('div', 'wk-meta');
-        if (d.k <= t) meta.innerHTML = '✓<b>' + d.tkN + '</b><br>' + (d.habT ? Math.round(d.hab * 100) + '%' : '—');
+        if (d.k <= t) meta.innerHTML = '✓<b>' + d.tkN + '</b><br>' + (d.habT ? Math.round(d.hab * 100) + '%' : '—') + (S.journal[d.k] ? '<br>' + MOODS[S.journal[d.k].mood - 1][1] : '');
         col.append(txt('div', 'wk-v', f[i] >= 60 ? fmtDur(f[i]).replace(' min', '′') : ''), bars, txt('div', 'wk-d', DAYS[i]), meta);
         return col;
     }));
@@ -2050,48 +2759,88 @@ document.querySelectorAll('#rangeChips button').forEach(b => b.onclick = () => {
 $('#tableBtn').onclick = e => { const on = $('#chartBox').classList.toggle('as-table'); e.currentTarget.classList.toggle('active', on); };
 
 /* ---------- Objectifs long terme ---------- */
+/* Avancement automatique : tâches liées terminées + jours où les habitudes liées ont été tenues, depuis la création de l'objectif. */
+function goalAuto(g) {
+    const hs = S.habits.filter(h => h.goalId === g.id), t = today();
+    let due = 0, ok = 0;
+    hs.forEach(h => {
+        const from = (g.created || t) > h.created ? (g.created || t) : h.created;
+        for (let d = new Date(from + 'T12:00:00'); keyOf(d) <= t; d = shift(1, d)) {
+            const k = keyOf(d);
+            if (!h.days.includes(dow(d)) || (k === t && !h.log[k])) continue;
+            due++; if (h.log[k]) ok++;
+        }
+    });
+    const tAll = g.tAll || 0, tDone = g.tDone || 0;
+    if (!hs.length && !tAll) return null;
+    const tot = tAll + due;
+    return { pct: tot ? Math.round((tDone + ok) / tot * 100) : 0, tAll, tDone, hs, hPct: due ? Math.round(ok / due * 100) : null };
+}
+const goalPct = g => { const a = goalAuto(g); return a ? a.pct : (g.progress || 0); };
+const goalDone = g => !!g.reached || (!goalAuto(g) && (g.progress || 0) >= 100);
 function goalRow(g) {
-    const done = g.progress >= 100;
-    const li = el('li', 'goal' + (done ? ' done' : '')), top = el('div', 'goal-top'), bar = el('div', 'goal-bar');
+    const auto = goalAuto(g), done = goalDone(g);
+    const li = el('li', 'goal' + (done ? ' done' : '')), top = el('div', 'goal-top');
     const rm = txt('button', 'icon-btn', '×');
     rm.setAttribute('aria-label', "Supprimer l'objectif");
-    rm.onclick = () => armDelete(rm, () => { S.goals = S.goals.filter(x => x !== g); save(); renderGoals(); });
+    rm.onclick = () => armDelete(rm, () => {
+        S.goals = S.goals.filter(x => x !== g);
+        S.tasks.forEach(x => { if (x.goalId === g.id) x.goalId = ''; });
+        S.habits.forEach(x => { if (x.goalId === g.id) x.goalId = ''; });
+        save(); render();
+    });
     top.append(txt('div', 'title', g.text), rm);
-    let meta = 'Sans échéance', late = false;
+    let meta = auto ? 'Avancement automatique' : 'Sans échéance', late = false;
     if (done) meta = 'Atteint';
     else if (g.due) {
         const due = new Date(g.due + 'T12:00:00'), left = Math.round((due - shift(0)) / 864e5);
         late = left < 0;
-        meta = 'Avant le ' + due.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) + ' · ' +
+        meta = (auto ? 'Auto · ' : '') + 'Avant le ' + due.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) + ' · ' +
             (left > 0 ? 'dans ' + left + ' j' : left === 0 ? "aujourd'hui" : 'dépassé de ' + (-left) + ' j');
     }
-    const input = el('input'), out = txt('output', '', g.progress + '%');
-    input.type = 'range'; input.min = 0; input.max = 100; input.step = 5; input.value = g.progress;
-    input.setAttribute('aria-label', 'Avancement');
-    input.style.setProperty('--p', g.progress + '%');
-    input.oninput = () => { g.progress = +input.value; out.textContent = g.progress + '%'; input.style.setProperty('--p', g.progress + '%'); save(); };
-    input.onchange = () => { if (g.progress >= 100) buzz(20); renderGoals(); };
-    bar.append(input, out);
-    li.append(top, txt('div', 'goal-meta' + (late ? ' late' : ''), meta), bar);
+    li.append(top, txt('div', 'goal-meta' + (late ? ' late' : ''), meta));
+    if (auto) {
+        const parts = [];
+        if (auto.tAll) parts.push(auto.tDone + '/' + auto.tAll + ' tâche' + (auto.tAll > 1 ? 's' : '') + ' terminée' + (auto.tDone > 1 ? 's' : ''));
+        if (auto.hs.length) parts.push(auto.hs.map(h => h.text).join(', ') + (auto.hPct != null ? ' : tenue' + (auto.hs.length > 1 ? 's' : '') + ' à ' + auto.hPct + ' %' : ''));
+        li.append(txt('div', 'goal-links', parts.join(' · ')));
+        const bar = el('div', 'goal-auto'), tr = el('div', 'track'), fill = el('div', 'fill');
+        fill.style.width = (done ? 100 : auto.pct) + '%'; tr.append(fill);
+        bar.append(tr, txt('output', '', (done ? 100 : auto.pct) + '%'));
+        li.append(bar);
+        const reach = txt('button', 'goal-reach', done ? 'Rouvrir l’objectif' : 'Marquer comme atteint');
+        reach.type = 'button';
+        reach.onclick = () => { g.reached = !g.reached; if (g.reached) buzz(30); save(); render(); };
+        li.append(reach);
+    } else {
+        const bar = el('div', 'goal-bar'), input = el('input'), out = txt('output', '', (g.progress || 0) + '%');
+        input.type = 'range'; input.min = 0; input.max = 100; input.step = 5; input.value = g.progress || 0;
+        input.setAttribute('aria-label', 'Avancement');
+        input.style.setProperty('--p', (g.progress || 0) + '%');
+        input.oninput = () => { g.progress = +input.value; out.textContent = g.progress + '%'; input.style.setProperty('--p', g.progress + '%'); save(); };
+        input.onchange = () => { if (g.progress >= 100) buzz(20); renderGoals(); };
+        bar.append(input, out);
+        li.append(bar, txt('div', 'goal-links', 'Astuce : relie des tâches (dans leur fiche) ou des habitudes (cloche) pour un avancement automatique.'));
+    }
     return li;
 }
 function renderGoals() {
     const list = $('#goalList');
-    const sorted = S.goals.slice().sort((a, b) => ((a.progress >= 100) - (b.progress >= 100)) || (a.due || '9999').localeCompare(b.due || '9999'));
+    const sorted = S.goals.slice().sort((a, b) => (goalDone(a) - goalDone(b)) || (a.due || '9999').localeCompare(b.due || '9999'));
     list.replaceChildren(...sorted.map(goalRow));
     if (!sorted.length) list.append(txt('div', 'empty', 'Aucun objectif'));
-    const open = S.goals.filter(g => g.progress < 100);
+    const open = S.goals.filter(g => !goalDone(g));
     $('#glOpen').textContent = open.length;
     $('#glDone').textContent = S.goals.length - open.length;
-    $('#glAvg').textContent = (S.goals.length ? Math.round(S.goals.reduce((s, g) => s + g.progress, 0) / S.goals.length) : 0) + '%';
+    $('#glAvg').textContent = (S.goals.length ? Math.round(S.goals.reduce((s, g) => s + (goalDone(g) ? 100 : goalPct(g)), 0) / S.goals.length) : 0) + '%';
 }
 $('#goalForm').addEventListener('submit', e => {
     e.preventDefault();
     const t = $('#goalText'), text = t.value.trim();
     if (!text) return t.focus();
-    S.goals.push({ id: uid(), text, due: $('#goalDue').value || '', progress: 0, created: today() });
+    S.goals.push({ id: uid(), text, due: $('#goalDue').value || '', progress: 0, created: today(), tAll: 0, tDone: 0 });
     t.value = ''; $('#goalDue').value = '';
-    save(); renderGoals();
+    save(); render();
 });
 
 /* ---------- Playlist ----------
@@ -2235,7 +2984,7 @@ function beep() {
 const CAP = window.Capacitor;
 const NATIVE = !!(CAP && CAP.isNativePlatform && CAP.isNativePlatform());
 const LN = NATIVE && CAP.Plugins ? CAP.Plugins.LocalNotifications : null;
-const ID_POMO = 1, ID_END = 2, ID_HABIT = 1000;
+const ID_POMO = 1, ID_END = 2, ID_HABIT = 1000, ID_EVE = 8000, ID_TASK = 10000;
 const hhmm = d => d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
 function askNotify() {
     if (LN) { LN.requestPermissions().catch(() => {}); return; }
@@ -2262,7 +3011,8 @@ async function setupNative() {
         await LN.registerActionTypes({ types: [
             { id: 'POMO_RUN', actions: [{ id: 'pause', title: 'Pause', foreground: false }] },
             { id: 'POMO_PAUSED', actions: [{ id: 'resume', title: 'Reprendre', foreground: true }] },
-            { id: 'HABIT', actions: [{ id: 'done', title: 'Fait ✓', foreground: false }] }
+            { id: 'HABIT', actions: [{ id: 'done', title: 'Fait ✓', foreground: false }] },
+            { id: 'TASK', actions: [{ id: 'tdone', title: 'Fait ✓', foreground: false }] }
         ] });
         LN.addListener('localNotificationActionPerformed', ev => notifAction(ev.actionId, (ev.notification && ev.notification.extra) || {}));
         try {                                               // Android 12+ : heure exacte même en veille
@@ -2276,6 +3026,11 @@ async function setupNative() {
 function notifAction(action, data) {
     if (action === 'pause' && running()) pause();
     else if (action === 'resume' && !running()) start();
+    else if (action === 'tdone' && data && data.taskId) {
+        const tk = S.tasks.find(x => x.id === data.taskId);
+        if (tk && !tk.done) toggleTask(tk);
+    }
+    else if (data && data.kind === 'eve') openEve();
     else if (action === 'done' && data && data.habitId) {
         const h = S.habits.find(x => x.id === data.habitId), k = data.day || today();
         if (h && !h.log[k]) { h.log[k] = 1; save(); render(); }
@@ -2318,33 +3073,51 @@ let remT = null, webRem = [];
 function scheduleReminders() {
     clearTimeout(remT);
     remT = setTimeout(() => {
-        const now = Date.now(), items = [];
+        const now = Date.now(), items = [], t0 = today();
+        const at = (d, hm) => { const [H, M] = hm.split(':').map(Number); return new Date(d.getFullYear(), d.getMonth(), d.getDate(), H, M, 0); };
         for (let i = 0; i < 7; i++) {
             const d = shift(i), k = keyOf(d);
             S.habits.forEach((h, hi) => {
                 if (!h.times || !h.times.length || !planned(h, d) || h.log[k]) return;
-                h.times.forEach((t, ti) => {
-                    const [H, M] = t.split(':').map(Number), at = new Date(d.getFullYear(), d.getMonth(), d.getDate(), H, M, 0);
-                    if (at.getTime() > now + 5000) items.push({ h, k, at, id: ID_HABIT + i * 1000 + (hi % 100) * 10 + (ti % 10) });
+                h.times.forEach((tm, ti) => {
+                    const a = at(d, tm);
+                    if (a > now + 5000) items.push({ id: ID_HABIT + i * 1000 + (hi % 100) * 10 + (ti % 10), k, a, title: 'Habitude à faire', body: h.text, type: 'HABIT', extra: { habitId: h.id, day: k },
+                        still: () => !h.log[today()], web: { tag: 'focus-habit-' + h.id, actions: [{ action: 'done', title: 'Fait ✓' }], data: { kind: 'habit', habitId: h.id, day: k } } });
                 });
             });
+            if (S.eveRemind && !S.journal[k]) {
+                const a = at(d, '21:00');
+                if (a > now + 5000) items.push({ id: ID_EVE + i, k, a, title: 'Bilan du soir', body: 'Comment s’est passée ta journée ? Prépare demain en une minute.', extra: { kind: 'eve' },
+                    still: () => !S.journal[today()], web: { tag: 'focus-eve', data: { kind: 'eve' } } });
+            }
         }
+        S.tasks.forEach((tk, ti) => {                        // échéances : tâches avec une heure
+            if (tk.done || !tk.time) return;
+            const a = at(new Date(tk.date + 'T12:00:00'), tk.time);
+            if (a > now + 5000 && a - now < 31 * 864e5) items.push({ id: ID_TASK + (ti % 5000), k: tk.date, a, title: 'À faire maintenant', body: tk.text, type: 'TASK', extra: { taskId: tk.id },
+                still: () => !tk.done && S.tasks.includes(tk), web: { tag: 'focus-task-' + tk.id, actions: [{ action: 'tdone', title: 'Fait ✓' }], data: { kind: 'task', taskId: tk.id } } });
+        });
         if (LN) {
             LN.getPending().then(p => {
                 const old = (p.notifications || []).filter(n => n.id >= ID_HABIT).map(n => ({ id: n.id }));
                 return old.length ? LN.cancel({ notifications: old }) : null;
             }).catch(() => {}).then(() => {
                 if (!items.length) return;
-                LN.schedule({ notifications: items.slice(0, 60).map(x => ({ id: x.id, channelId: 'alertes', title: 'Habitude à faire', body: x.h.text, actionTypeId: 'HABIT', extra: { habitId: x.h.id, day: x.k }, schedule: { at: x.at, allowWhileIdle: true } })) }).catch(() => {});
+                const list = items.sort((x, y) => x.a - y.a).slice(0, 64).map(x => {
+                    const n = { id: x.id, channelId: 'alertes', title: x.title, body: x.body, extra: x.extra, schedule: { at: x.a, allowWhileIdle: true } };
+                    if (x.type) n.actionTypeId = x.type;
+                    return n;
+                });
+                LN.schedule({ notifications: list }).catch(() => {});
             });
             return;
         }
         webRem.forEach(clearTimeout); webRem = [];
-        items.filter(x => x.k === today()).forEach(x => webRem.push(setTimeout(() => {
-            if (x.h.log[today()]) return;
+        items.filter(x => x.k === t0).forEach(x => webRem.push(setTimeout(() => {
+            if (!x.still()) return;
             beep();
-            webNotify('Habitude à faire', { body: x.h.text, tag: 'focus-habit-' + x.h.id, renotify: true, actions: [{ action: 'done', title: 'Fait ✓' }], data: { kind: 'habit', habitId: x.h.id, day: x.k } });
-        }, x.at.getTime() - Date.now())));
+            webNotify(x.title, Object.assign({ body: x.body, renotify: true }, x.web));
+        }, x.a.getTime() - Date.now())));
     }, 600);
 }
 /* Temps de concentration : le temps où le minuteur tourne en mode Focus, compté jour par jour.
@@ -2360,7 +3133,12 @@ function credit(from, to) {
 function commitFocus(final) {
     if (!P.segStart) return;
     const now = Date.now(), until = P.endAt ? Math.min(now, P.endAt) : now;
-    if (until > P.segStart) credit(P.segStart, until);
+    if (until > P.segStart) {
+        credit(P.segStart, until);
+        const sec = Math.round((until - P.segStart) / 1000), tk = linkedTask();
+        S.stats.focusSec = (S.stats.focusSec || 0) + sec;                // compteur des badges
+        if (tk) tk.focusSec = (tk.focusSec || 0) + sec;                  // temps passé sur la tâche
+    }
     P.segStart = (!final && running() && P.mode === 'focus') ? until : 0;
 }
 function loop() {
@@ -2387,12 +3165,45 @@ function finish() {
     const task = linkedTask();
     if (P.mode === 'focus') {
         P.sessions++; next = P.sessions % 4 === 0 ? 'long' : 'short';
+        S.stats.sessions = (S.stats.sessions || 0) + 1;
         if (task) task.pomos = (task.pomos || 0) + 1;
         notify('Session terminée', (task ? task.text + ' · ' : '') + (next === 'long' ? 'Place à une pause longue.' : 'Place à une pause.'));
     } else notify('Pause terminée', task ? 'On reprend : ' + task.text : 'On reprend la concentration.');
     setMode(next);
     render();
     if (P.auto) start();
+}
+
+/* Réglages rapides des durées (focus / pause / pause longue). */
+function renderPresets() {
+    document.querySelectorAll('#presets button').forEach(b => {
+        const [f, s1, l] = b.dataset.p.split(',').map(Number);
+        b.classList.toggle('on', P.dur.focus === f && P.dur.short === s1 && P.dur.long === l);
+    });
+}
+document.querySelectorAll('#presets button').forEach(b => b.onclick = () => {
+    const [f, s1, l] = b.dataset.p.split(',').map(Number);
+    P.dur = { focus: f, short: s1, long: l };
+    document.querySelectorAll('.config input').forEach(i => i.value = P.dur[i.dataset.d]);
+    if (!running()) P.left = 0;
+    save(); drawPomo(); renderPresets(); syncPomoNotif();
+    toast('Focus ' + f + ' min · pause ' + s1 + ' min');
+});
+/* Temps passé par tâche (tâches encore sur la liste). */
+function renderFsTasks() {
+    const box = $('#fsTasks'); if (!box) return;
+    const ts = S.tasks.filter(t => (t.focusSec || 0) >= 60).sort((a, b) => b.focusSec - a.focusSec).slice(0, 5);
+    box.replaceChildren();
+    if (!ts.length) return;
+    box.append(txt('div', 'label', 'Par tâche'));
+    const max = ts[0].focusSec;
+    ts.forEach(t => {
+        const r = el('div', 'fs-task'), bar = el('i');
+        bar.style.width = Math.max(6, Math.round(t.focusSec / max * 60)) + 'px';
+        r.append(txt('span', '', t.text), bar, txt('b', '', fmtDur(t.focusSec)));
+        box.append(r);
+    });
+    renderPresets();
 }
 
 /* ---------- Graphique de concentration (semaine du lundi au dimanche) ---------- */
@@ -2482,7 +3293,7 @@ function refresh() {
     const m = /^#act-(\w+)(?:-(.+))?$/.exec(location.hash);
     if (!m) return;
     history.replaceState(null, '', location.pathname + location.search);
-    setTimeout(() => notifAction(m[1], m[2] ? { habitId: m[2] } : {}), 300);
+    setTimeout(() => notifAction(m[1], m[2] ? { habitId: m[2], taskId: m[2] } : (m[1] === 'eve' ? { kind: 'eve' } : {})), 300);
 })();
 applyTheme();
 rollover();

@@ -1,7 +1,7 @@
 /* Service worker de Focus : garde l'appli utilisable hors ligne et alimente le widget Windows « To-do du jour ».
    L'appli envoie la liste du jour à chaque changement ; elle est rangée ici car un service worker
    ne peut pas lire le stockage de la page. */
-const SHELL = 'focus-shell-v1';
+const SHELL = 'focus-shell-v3';
 const STORE = 'focus-widget';
 const STATE_URL = './__widget-state';
 const TAG = 'focus-todo';
@@ -21,18 +21,21 @@ self.addEventListener('activate', e => {
     })());
 });
 
-/* Réseau d'abord (pour recevoir les mises à jour), cache en secours hors ligne. */
+/* Réseau d'abord (pour recevoir les mises à jour), cache en secours hors ligne.
+   Les modules Firebase et la police sont aussi gardés, pour que Focus s'ouvre sans connexion. */
+const CDN = ['www.gstatic.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 self.addEventListener('fetch', e => {
     const url = new URL(e.request.url);
-    if (e.request.method !== 'GET' || url.origin !== location.origin) return;
+    const same = url.origin === location.origin, cdn = CDN.includes(url.hostname);
+    if (e.request.method !== 'GET' || (!same && !cdn)) return;
     e.respondWith((async () => {
         const cache = await caches.open(SHELL);
         try {
             const res = await fetch(e.request);
-            if (res.ok) cache.put(e.request, res.clone());
+            if (res.ok || res.type === 'opaque') cache.put(e.request, res.clone());
             return res;
         } catch {
-            return (await cache.match(e.request, { ignoreSearch: true })) || (await cache.match('./index.html')) || Response.error();
+            return (await cache.match(e.request, { ignoreSearch: same })) || (same ? await cache.match('./index.html') : null) || Response.error();
         }
     })());
 });
@@ -104,6 +107,19 @@ self.addEventListener('widgetuninstall', e => {
 });
 self.addEventListener('widgetresume', e => e.waitUntil(updateWidget()));
 self.addEventListener('periodicsync', e => { if (e.tag === TAG) e.waitUntil(updateWidget()); });
+
+/* Boutons des notifications (Pause, Reprendre, Fait) : transmis à Focus s'il est ouvert,
+   sinon Focus s'ouvre avec l'action dans l'adresse. */
+self.addEventListener('notificationclick', e => {
+    const action = e.action, data = e.notification.data || {};
+    if (data.kind !== 'pomo') e.notification.close();
+    e.waitUntil((async () => {
+        const all = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+        if (action && all.length) { all.forEach(c => c.postMessage({ type: 'notif-action', action, data })); return; }
+        if (all.length && all[0].focus) return all[0].focus();
+        return self.clients.openWindow('./' + (action ? '#act-' + action + (data.habitId ? '-' + data.habitId : '') : ''));
+    })());
+});
 
 self.addEventListener('widgetclick', e => {
     if (e.action !== 'open') return;
