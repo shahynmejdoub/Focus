@@ -1,3 +1,4 @@
+
 # Construit l'appli Android de Focus à chaque envoi de fichiers sur GitHub,
 # puis publie focus.apk dans « Releases » pour l'installer sur le téléphone.
 name: Appli Android
@@ -25,12 +26,19 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      # Garde la même clé de signature d'une version à l'autre, pour pouvoir mettre l'appli à jour sans la désinstaller.
+      # Toujours la même signature (rangée dans le secret ANDROID_KEYSTORE) :
+      # Android accepte alors chaque nouvelle version comme une mise à jour, sans désinstaller.
       - name: Cle de signature
-        uses: actions/cache@v4
-        with:
-          path: ~/.android/debug.keystore
-          key: focus-debug-keystore
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE }}
+        run: |
+          mkdir -p ~/.android
+          if [ -n "$KS" ]; then
+            echo "$KS" | base64 -d > ~/.android/debug.keystore
+            echo "Signature fixe utilisee"
+          else
+            echo "::warning::Secret ANDROID_KEYSTORE absent : signature temporaire, la mise a jour demandera de desinstaller"
+          fi
 
       - name: Dependances
         run: npm install --no-audit --no-fund
@@ -42,7 +50,11 @@ jobs:
           cp -r icons widgets www/
 
       - name: Projet Android
-        run: npx cap add android
+        run: |
+          npx cap add android
+          # Numéro de version qui augmente à chaque construction
+          sed -i "s/versionCode [0-9]*/versionCode ${{ github.run_number }}/; s/versionName \"[^\"]*\"/versionName \"1.${{ github.run_number }}\"/" android/app/build.gradle
+          grep -E "versionCode|versionName" android/app/build.gradle
 
       - name: Icone de l'appli
         continue-on-error: true
