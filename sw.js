@@ -1,7 +1,7 @@
 /* Service worker de Focus : garde l'appli utilisable hors ligne et alimente le widget Windows « To-do du jour ».
    L'appli envoie la liste du jour à chaque changement ; elle est rangée ici car un service worker
    ne peut pas lire le stockage de la page. */
-const SHELL = 'focus-shell-v3';
+const SHELL = 'focus-shell-v4';
 const STORE = 'focus-widget';
 const STATE_URL = './__widget-state';
 const TAG = 'focus-todo';
@@ -21,21 +21,18 @@ self.addEventListener('activate', e => {
     })());
 });
 
-/* Réseau d'abord (pour recevoir les mises à jour), cache en secours hors ligne.
-   Les modules Firebase et la police sont aussi gardés, pour que Focus s'ouvre sans connexion. */
-const CDN = ['www.gstatic.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
+/* Réseau d'abord (pour recevoir les mises à jour), cache en secours hors ligne. */
 self.addEventListener('fetch', e => {
     const url = new URL(e.request.url);
-    const same = url.origin === location.origin, cdn = CDN.includes(url.hostname);
-    if (e.request.method !== 'GET' || (!same && !cdn)) return;
+    if (e.request.method !== 'GET' || url.origin !== location.origin) return;
     e.respondWith((async () => {
         const cache = await caches.open(SHELL);
         try {
             const res = await fetch(e.request);
-            if (res.ok || res.type === 'opaque') cache.put(e.request, res.clone());
+            if (res.ok) cache.put(e.request, res.clone());
             return res;
         } catch {
-            return (await cache.match(e.request, { ignoreSearch: same })) || (same ? await cache.match('./index.html') : null) || Response.error();
+            return (await cache.match(e.request, { ignoreSearch: true })) || (await cache.match('./index.html')) || Response.error();
         }
     })());
 });
